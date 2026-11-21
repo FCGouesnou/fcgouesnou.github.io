@@ -3,16 +3,17 @@
   Fichier : espace/match.js (dépôt GitHub fcgouesnou.github.io)
   Rôle : direct du match et statistiques des joueurs.
          - Direct : tableau de score, fil du match (buts avec buteur et passeur, buts adverses, remplacements,
-           cartons, notes), composition de départ, délégué du jour. Saisie par les coachs, dirigeants,
-           administrateurs et le délégué désigné par le coach ; lecture par toute l'équipe et les présidents.
+           cartons, notes), composition, responsable du direct. Saisie par les coachs, dirigeants,
+           administrateurs et le responsable du direct désigné par le coach ; lecture par toute l'équipe et les présidents.
            Actualisation automatique toutes les 30 secondes pendant que la fenêtre est ouverte.
          - Photos du match : chacun dépose ses photos (réduites dans le navigateur : 1600 px et miniature 480 px) ;
-           visibles de l'équipe après validation par l'encadrement (coachs, dirigeants, délégué), dont les photos
+           visibles de l'équipe après validation par l'encadrement (coachs, dirigeants, responsable du direct), dont les photos
            sont validées d'office ; copiées chaque nuit dans le Drive de photos@ (fonction match_photos et suivantes).
          - Statistiques : bilan, buteurs, passeurs, temps de jeu, cartons, présence aux entraînements, matchs
            de la saison. Toute l'équipe pour les coachs, administrateurs et présidents ; chaque joueur et sa
            famille seulement pour lui (contrôlé par la base : fonctions match_direct et stats_equipe).
-  Version : 1.5 - 21/11/2026 - composition : titulaires et remplaçants choisis dès le départ (match_groupe_enregistrer)
+  Version : 1.6 - 21/11/2026 - « Délégué du match » renommé « Responsable du direct » (distinct du dirigeant délégué FFF)
+            1.5 - 21/11/2026 - composition : titulaires et remplaçants choisis dès le départ (match_groupe_enregistrer)
             1.4 - 21/11/2026 - listes du direct : « Sur le terrain » puis « Remplaçants » une fois la composition enregistrée ; remplacement : sortant parmi le terrain, entrant parmi les remplaçants
             1.3 - 21/11/2026 - listes de joueurs limitées aux convoqués non absents (toute l'équipe sur demande dans la composition) ; titulaires en vert
             1.2 - 21/11/2026 - photos du match (dépôt, validation par l'encadrement, visionneuse)
@@ -143,26 +144,26 @@ export function initMatch({ sb, el, ouvrirFenetre, fermerFenetre, toast, enAperc
             + (remp.size ? '. Remplaçants : ' + d.joueurs.filter(j => remp.has(j.id)).map(j => j.nom).join(', ') : '') + '.' : 'Pas encore renseignée.'));
         }
         corps.append(compo);
-        // Délégué du jour (coachs)
+        // Responsable du direct (désigné par le coach ; sans rapport avec le dirigeant délégué de la FFF)
         if (d.est_coach && !lecture) {
-          const det = el('details', { class: 'aide-rubrique' }, el('summary', {}, 'Délégué du match : ' + (d.delegue ? d.delegue.nom : 'aucun')));
-          const zone = el('div', { class: 'aide-texte' }, el('p', { class: 'petit' }, 'Un parent ou un dirigeant peut saisir le direct à votre place. Il est prévenu par notification.'));
+          const det = el('details', { class: 'aide-rubrique' }, el('summary', {}, 'Responsable du direct : ' + (d.delegue ? d.delegue.nom : 'aucun')));
+          const zone = el('div', { class: 'aide-texte' }, el('p', { class: 'petit' }, 'Un parent ou un dirigeant peut saisir le direct (score, actions, composition) et valider les photos de ce match à votre place. Il est prévenu par notification. Ce n\'est pas le dirigeant délégué de la feuille de match.'));
           det.append(zone);
           det.addEventListener('toggle', async () => {
             if (!det.open || zone.dataset.charge) return;
             zone.dataset.charge = '1';
             const { data: cand } = await sb.rpc('taches_candidats', { ev });
             const liste = (cand || []).filter(c => c.coach || c.joueur).sort((a, b) => (b.coach - a.coach) || (a.joueur || '').localeCompare(b.joueur || '', 'fr') || a.nom.localeCompare(b.nom, 'fr'));
-            const sel = el('select', { class: 'champ' }, el('option', { value: '' }, 'Aucun délégué'),
+            const sel = el('select', { class: 'champ' }, el('option', { value: '' }, 'Personne'),
               liste.map(c => el('option', { value: c.personne_id, selected: d.delegue && d.delegue.id === c.personne_id }, c.nom + (c.coach ? ' (encadrement)' : ' (parent de ' + c.joueur + ')'))));
             zone.append(sel, el('button', { class: 'mini principal', onclick: async () => {
               const { error: e4 } = await sb.rpc('match_delegue', { ev, p_personne: sel.value || null });
               if (e4) { erreur(e4); return; }
-              toast(sel.value ? 'Délégué désigné et prévenu.' : 'Délégué retiré.'); await recharger();
+              toast(sel.value ? 'Responsable du direct désigné et prévenu.' : 'Responsable du direct retiré.'); await recharger();
             } }, 'Enregistrer'));
           });
           corps.append(det);
-        } else if (d.delegue) corps.append(el('p', { class: 'petit' }, 'Délégué du match : ' + d.delegue.nom + '.'));
+        } else if (d.delegue) corps.append(el('p', { class: 'petit' }, 'Responsable du direct : ' + d.delegue.nom + '.'));
         if (lecture) corps.append(el('p', { class: 'petit' }, 'Aperçu en lecture seule.'));
       }
       // Joueurs proposés : les convoqués qui n'ont pas répondu « absent » (toute l'équipe si personne n'est convoqué),

@@ -6,7 +6,8 @@
          réponses aux convocations, vue coach (création d'événements, suivi des réponses,
          composition des équipes A, B, C d'une journée), application installable et notifications
   Fichiers liés : espace/partenaires.js, espace/attestations.js, espace/manifest.webmanifest, espace/sw.js, espace/icone-*.png
-  Version : 0.39 - 21/11/2026 - direct : remplaçants choisis dès le départ avec les titulaires
+  Version : 0.39.1 - 21/11/2026 - « Responsable du direct » (au lieu de « Délégué du match ») ; accès ouvert par les parents jusqu'à 15 ans
+            0.39 - 21/11/2026 - direct : remplaçants choisis dès le départ avec les titulaires
             0.38.2 - 21/11/2026 - direct : joueurs regroupés « Sur le terrain » et « Remplaçants »
             0.38.1 - 21/11/2026 - direct : joueurs convoqués seulement, titulaires en vert pour faire ressortir « Enregistrer la composition »
             0.38 - 21/11/2026 - accès des enfants dès U12, ouvert par les parents (« Accès de mes enfants »), parents prévenus de chaque réponse
@@ -701,7 +702,7 @@
     import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
     // Modules chargés à la demande (seulement pour les rôles concernés, ou au premier usage) :
     // un parent ne télécharge jamais les modules Partenaires et Attestations.
-    const MODULES = { partenaires: './partenaires.js?v=2.2', attestations: './attestations.js?v=1.1', aide: './aide.js?v=1.9', match: './match.js?v=1.5' };
+    const MODULES = { partenaires: './partenaires.js?v=2.2', attestations: './attestations.js?v=1.1', aide: './aide.js?v=1.10', match: './match.js?v=1.6' };
     const ROLES_PARTENAIRES = ['admin', 'codir', 'partenaires', 'secretariat', 'finances'];
     const ROLES_ATTESTATIONS = ['admin', 'finances', 'secretariat'];
 
@@ -712,7 +713,7 @@
     const PAGE_CONTACT = 'https://fcgouesnou.github.io/#contact';
     const FUSEAU = 'Europe/Paris';
     // Version de l'application : à changer ici ET dans espace/version.json à chaque publication
-    const VERSION_APPLI = '0.39';
+    const VERSION_APPLI = '0.39.1';
 
     const sbReel = createClient(SUPABASE_URL, SUPABASE_CLE, {
       auth: { flowType: 'pkce', detectSessionInUrl: true, persistSession: true }
@@ -945,7 +946,7 @@
           .select('enfant_id, enfant:personnes!liens_famille_enfant_id_fkey(id, prenom, nom, annee_naissance, club_id)')
           .in('parent_id', ids);
         for (const l of enfants || []) if (l.enfant) { E.personnes.set(l.enfant.id, { ...l.enfant, enfant: true }); E.repondPour.add(l.enfant.id); }
-        // Accès des enfants de 11 à 14 ans, ouvert par les parents
+        // Accès des enfants de 11 à 15 ans, ouvert par les parents
         E.accesEnfants = [];
         if ((enfants || []).length) { const { data: ae } = await sb.rpc('mes_enfants_acces'); E.accesEnfants = ae || []; }
       }
@@ -1647,7 +1648,7 @@
       }
     }
 
-    // ---------- Accès des enfants (11 à 14 ans), ouvert par les parents ----------
+    // ---------- Accès des enfants (11 à 15 ans), ouvert par les parents ----------
     function ouvrirAccesEnfants() {
       const liste = (E.accesEnfants || []).filter(x => x.eligible);
       ouvrirFenetre('Mon enfant répond lui-même', (f) => {
@@ -1676,7 +1677,7 @@
           }
           f.append(bloc);
         }
-        if (!liste.length) f.append(el('p', { class: 'vide' }, 'Aucun enfant de 11 à 14 ans rattaché à votre compte.'));
+        if (!liste.length) f.append(el('p', { class: 'vide' }, 'Aucun enfant de 11 à 15 ans rattaché à votre compte.'));
         f.append(el('div', { class: 'boutons' }, el('button', { class: 'btn secondaire', onclick: fermerFenetre }, 'Fermer')));
       });
     }

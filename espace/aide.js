@@ -9,7 +9,8 @@
          Pendant un « Voir en tant que », l'aide suit le profil de la personne observée.
          Captures d'écran (dossier espace/aide, images WebP) : produites à partir de la vraie application
          avec des données fictives, régénérées à chaque version qui change l'apparence (IMAGES_VERSION).
-  Version : 1.9 - 21/11/2026 - accès des enfants dès U12, ouvert par les parents
+  Version : 1.10 - 21/11/2026 - « Responsable du direct » ; accès ouvert par les parents jusqu'à 15 ans
+            1.9 - 21/11/2026 - accès des enfants dès U12, ouvert par les parents
             1.8 - 21/11/2026 - bouton « Matchs passés »
             1.7 - 21/11/2026 - photos du match dans la rubrique du direct
             1.6 - 21/11/2026 - captures d'écran dans les rubriques (touchez une image pour l'agrandir)
@@ -59,7 +60,7 @@ export function initAide({ sb, el, ouvrirFenetre, fermerFenetre, toast, contexte
         'Les prénoms et réponses des autres convoqués sont visibles, jamais leurs motifs.',
         'Un désistement après « Présent » prévient le coach : changez votre réponse dès que possible.',
         'Un joueur répond lui-même à partir de 16 ans ; ses parents gardent la main.'),
-      p.famille ? P(B('Dès U12'), ', vous pouvez autoriser votre enfant à répondre lui-même depuis son téléphone : bouton « 🧒 Accès de mes enfants » en haut de « À venir », avec sa propre adresse e-mail. Vous êtes prévenu de chacune de ses réponses et pouvez la modifier ; il ne voit ni le covoiturage, ni les tâches, ni les téléphones. Vous pouvez retirer cet accès à tout moment.') : null,
+      p.famille ? P(B('Dès U12'), ' et jusqu\'à 15 ans, vous pouvez autoriser votre enfant à répondre lui-même depuis son téléphone : bouton « 🧒 Accès de mes enfants » en haut de « À venir », avec sa propre adresse e-mail. Vous êtes prévenu de chacune de ses réponses et pouvez la modifier ; il ne voit ni le covoiturage, ni les tâches, ni les téléphones. Vous pouvez retirer cet accès à tout moment.') : null,
       p.famille ? P('Pendant le pilote, les réponses aux convocations se font uniquement ici, plus dans SportEasy.') : null,
     ] },
     { id: 'covoiturage', titre: 'Covoiturage', vues: ['avenir'], pour: (p) => p.famille || p.coach, captures: () => [['covoiturage', 'Voitures proposées et places recherchées']], contenu: () => [
@@ -80,7 +81,7 @@ export function initAide({ sb, el, ouvrirFenetre, fermerFenetre, toast, contexte
       P('Sur la carte d\'un match, « Suivre le direct » affiche le score et le fil du match : buts (buteur, passeur, minute), remplacements, cartons. L\'écran se met à jour tout seul toutes les 30 secondes.'),
       p.coach ? L([B('Saisie'), ' : un bouton par action (But, But adverse, Remplacement, Carton, Note) ; la minute est proposée d\'après l\'heure du coup d\'envoi, modifiable. Une erreur se supprime avec la croix.'],
           [B('Composition de départ'), ' : touchez les titulaires ; le temps de jeu de chacun en dépend.'],
-          [B('Délégué du match'), ' : confiez la saisie à un parent ou un dirigeant présent ; il est prévenu par notification.'],
+          [B('Responsable du direct'), ' : confiez la saisie du direct à un parent ou un dirigeant présent ; il est prévenu par notification. Ce rôle n\'a rien à voir avec le dirigeant délégué de la feuille de match FFF.'],
           [B('Statistiques'), ' (onglet Mes équipes ou depuis le direct) : bilan, buteurs, passeurs, temps de jeu, cartons, présence aux entraînements, matchs de la saison.'])
         : P('« Statistiques » montre les chiffres de votre enfant (ou les vôtres) : matchs joués, temps de jeu, buts, passes, présence aux entraînements. Ceux de toute l\'équipe sont réservés aux coachs.'),
       P(B('📷 Photos'), ' (depuis le direct) : ajoutez vos photos du match, réduites automatiquement. ', p.coach
@@ -160,7 +161,7 @@ export function initAide({ sb, el, ouvrirFenetre, fermerFenetre, toast, contexte
     ] },
   ];
   // Version des captures : à changer à chaque régénération, pour contourner le cache des téléphones
-  const IMAGES_VERSION = '0.39';
+  const IMAGES_VERSION = '0.39.1';
   function galerie(liste) {
     if (!liste || !liste.length) return null;
     return el('div', { class: 'aide-captures' }, liste.map(([nom, legende]) => {
