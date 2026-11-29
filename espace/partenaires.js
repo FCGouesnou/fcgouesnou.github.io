@@ -5,7 +5,8 @@
          échéances par saison, paiements, documents, historique des actions, mail).
          Lecture : CODIR et commission partenaires ; modification : commission et administrateurs
          (droits appliqués par la base, l'écran ne fait que les refléter).
-  Version : 2.2 - 21/11/2026 - vocabulaire : « présidents, trésorier, secrétaire » au lieu de « bureau » dans les textes affichés
+  Version : 2.3 - 29/11/2026 - Dons : le mot « null » ne s'affiche plus au-dessus du choix de l'année (présidents, trésorier, secrétaire)
+            2.2 - 21/11/2026 - vocabulaire : « présidents, trésorier, secrétaire » au lieu de « bureau » dans les textes affichés
             2.1 - 21/11/2026 - dons réservés au bureau (présidents, trésorier, secrétaire, administrateur) :
             la commission dépose une « demande de don » (avis par e-mail au bureau), le bureau modifie,
             valide, envoie ou annule ; chaque reçu validé est annoncé par e-mail avec le PDF au trésorier,
@@ -857,7 +858,7 @@ export function initPartenaires(ctx) {
         el('div', {}, el('strong', {}, String(liste.filter(d => d.recu_statut === 'à valider').length)), el('span', {}, 'reçus à valider')),
         el('div', {}, el('strong', {}, String(liste.filter(d => ['validé', 'envoyé'].includes(d.recu_statut)).length)), el('span', {}, 'reçus validés'))),
       el('p', { class: 'petit' }, 'Dons sans contrepartie des entreprises (Cerfa 16216) et des particuliers (Cerfa 11580). Un contrat avec panneau ou visibilité est du parrainage : facture, pas de reçu. Année civile = année fiscale du donateur.'),
-      S.gereDons ? null : el('p', { class: 'petit' }, 'La commission dépose une demande de don ; les présidents, le trésorier et le secrétaire sont prévenus par e-mail et valident le reçu.'),
+      S.gereDons ? '' : el('p', { class: 'petit' }, 'La commission dépose une demande de don ; les présidents, le trésorier et le secrétaire sont prévenus par e-mail et valident le reçu.'),
       el('div', { class: 'p-barre' }, selAnnee,
         el('button', { class: 'mini', onclick: () => formDon(null) }, S.gereDons ? '+ Don' : '+ Demande de don'),
         el('button', { class: 'mini', onclick: () => exporterRegistre(liste) }, 'Exporter le registre'),

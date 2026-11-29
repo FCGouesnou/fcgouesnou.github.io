@@ -6,7 +6,8 @@
          réponses aux convocations, vue coach (création d'événements, suivi des réponses,
          composition des équipes A, B, C d'une journée), application installable et notifications
   Fichiers liés : espace/partenaires.js, espace/attestations.js, espace/manifest.webmanifest, espace/sw.js, espace/icone-*.png
-  Version : 0.39.1 - 21/11/2026 - « Responsable du direct » (au lieu de « Délégué du match ») ; accès ouvert par les parents jusqu'à 15 ans
+  Version : 0.39.2 - 29/11/2026 - Dons : mot « null » parasite retiré (partenaires.js 2.3)
+            0.39.1 - 21/11/2026 - « Responsable du direct » (au lieu de « Délégué du match ») ; accès ouvert par les parents jusqu'à 15 ans
             0.39 - 21/11/2026 - direct : remplaçants choisis dès le départ avec les titulaires
             0.38.2 - 21/11/2026 - direct : joueurs regroupés « Sur le terrain » et « Remplaçants »
             0.38.1 - 21/11/2026 - direct : joueurs convoqués seulement, titulaires en vert pour faire ressortir « Enregistrer la composition »
@@ -702,7 +703,7 @@
     import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
     // Modules chargés à la demande (seulement pour les rôles concernés, ou au premier usage) :
     // un parent ne télécharge jamais les modules Partenaires et Attestations.
-    const MODULES = { partenaires: './partenaires.js?v=2.2', attestations: './attestations.js?v=1.1', aide: './aide.js?v=1.10', match: './match.js?v=1.6' };
+    const MODULES = { partenaires: './partenaires.js?v=2.3', attestations: './attestations.js?v=1.1', aide: './aide.js?v=1.10', match: './match.js?v=1.6' };
     const ROLES_PARTENAIRES = ['admin', 'codir', 'partenaires', 'secretariat', 'finances'];
     const ROLES_ATTESTATIONS = ['admin', 'finances', 'secretariat'];
 
@@ -713,7 +714,7 @@
     const PAGE_CONTACT = 'https://fcgouesnou.github.io/#contact';
     const FUSEAU = 'Europe/Paris';
     // Version de l'application : à changer ici ET dans espace/version.json à chaque publication
-    const VERSION_APPLI = '0.39.1';
+    const VERSION_APPLI = '0.39.2';
 
     const sbReel = createClient(SUPABASE_URL, SUPABASE_CLE, {
       auth: { flowType: 'pkce', detectSessionInUrl: true, persistSession: true }
