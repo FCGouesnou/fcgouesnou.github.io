@@ -9,7 +9,8 @@
          Pendant un « Voir en tant que », l'aide suit le profil de la personne observée.
          Captures d'écran (dossier espace/aide, images WebP) : produites à partir de la vraie application
          avec des données fictives, régénérées à chaque version qui change l'apparence (IMAGES_VERSION).
-  Version : 1.10 - 21/11/2026 - « Responsable du direct » ; accès ouvert par les parents jusqu'à 15 ans
+  Version : 1.11 - 08/12/2026 - Attestations dans Administration
+            1.10 - 21/11/2026 - « Responsable du direct » ; accès ouvert par les parents jusqu'à 15 ans
             1.9 - 21/11/2026 - accès des enfants dès U12, ouvert par les parents
             1.8 - 21/11/2026 - bouton « Matchs passés »
             1.7 - 21/11/2026 - photos du match dans la rubrique du direct
@@ -124,7 +125,8 @@ export function initAide({ sb, el, ouvrirFenetre, fermerFenetre, toast, contexte
             'Vous recevez par e-mail chaque reçu créé, avec le PDF.'),
       P('Pour une entreprise, l\'identité légale (raison sociale, SIREN, siège) vient de sa fiche : bouton « Identités à vérifier ».'),
     ] },
-    { id: 'attestations', titre: 'Attestations de licence', vues: ['attestations'], pour: (p) => p.attestations, contenu: () => [
+    { id: 'attestations', titre: 'Attestations de licence', vues: ['admin'], pour: (p) => p.attestations, contenu: () => [
+      P('Onglet « Administration », sous-menu « Attestations ».'),
       P('Les demandes du formulaire « Nous contacter » arrivent chaque heure. Si le licencié est retrouvé avec certitude et la cotisation notée payée dans SportEasy, l\'attestation part seule.'),
       L('Sinon, la demande reste « à contrôler », avec le motif.',
         [B('C\'est bien ce licencié'), ' ou ', B('Rattacher'), ' quand le licencié n\'est pas retrouvé avec certitude.'],
@@ -179,7 +181,7 @@ export function initAide({ sb, el, ouvrirFenetre, fermerFenetre, toast, contexte
     document.addEventListener('keydown', echap, true); obs.observe(document.body, { childList: true });
     document.body.append(fond);
   }
-  const RUBRIQUE_VUE = { avenir: 'convocations', coach: 'equipes', partenaires: 'partenaires', attestations: 'attestations', frais: 'frais', admin: 'admin' };
+  const RUBRIQUE_VUE = { avenir: 'convocations', coach: 'equipes', partenaires: 'partenaires', frais: 'frais', admin: 'admin' };
 
   // ---------- Fenêtre ----------
   async function ouvrir(ongletInitial) {
@@ -219,7 +221,9 @@ export function initAide({ sb, el, ouvrirFenetre, fermerFenetre, toast, contexte
 
   function dessinerAide(z, p) {
     const actives = RUBRIQUES.filter(r => r.pour(p));
-    const ouverte = RUBRIQUE_VUE[p.vue] && actives.some(r => r.id === RUBRIQUE_VUE[p.vue]) ? RUBRIQUE_VUE[p.vue] : 'debut';
+    // Administration réduite (trésorier, secrétaire) : la rubrique « Attestations »
+    const cible = p.vue === 'admin' && !p.admin ? 'attestations' : RUBRIQUE_VUE[p.vue];
+    const ouverte = cible && actives.some(r => r.id === cible) ? cible : 'debut';
     z.replaceChildren(el('p', { class: 'petit' }, 'Aide adaptée à votre profil : ' + profilLisible(p) + '.' + (p.apercu ? ' (Aperçu : profil de la personne observée.)' : '')));
     for (const r of actives) {
       const d = el('details', { class: 'aide-rubrique' }, el('summary', {}, r.titre), el('div', { class: 'aide-texte' }, galerie(r.captures && r.captures(p)), r.contenu(p)));
