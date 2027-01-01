@@ -9,7 +9,8 @@
          Pendant un « Voir en tant que », l'aide suit le profil de la personne observée.
          Captures d'écran (dossier espace/aide, images WebP) : produites à partir de la vraie application
          avec des données fictives, régénérées à chaque version qui change l'apparence (IMAGES_VERSION).
-  Version : 1.13 - 01/01/2027 - rubrique « Autorisations photos »
+  Version : 1.14 - 01/01/2027 - Partenaires, Dons et Frais des coachs dans Administration ; fin de la consultation par le CODIR
+            1.13 - 01/01/2027 - rubrique « Autorisations photos »
             1.12 - 01/01/2027 - ergonomie 0.41 : rubrique « Mon compte », barre d'onglets en bas, actualisation sans bouton
             1.11 - 08/12/2026 - Attestations dans Administration
             1.10 - 21/11/2026 - « Responsable du direct » ; accès ouvert par les parents jusqu'à 15 ans
@@ -36,7 +37,7 @@ export function initAide({ sb, el, ouvrirFenetre, fermerFenetre, toast, contexte
       admin: roles.has('admin'), codir: roles.has('codir'),
       bureau: roles.has('admin') || roles.has('bureau'),
       commission: roles.has('partenaires'), finances: roles.has('finances'), secretariat: roles.has('secretariat'),
-      partenaires: ['admin', 'codir', 'partenaires', 'finances', 'secretariat'].some(r => roles.has(r)),
+      partenaires: ['admin', 'partenaires', 'finances', 'secretariat', 'bureau'].some(r => roles.has(r)),
       attestations: ['admin', 'finances', 'secretariat'].some(r => roles.has(r)),
       coach: cx.coach, famille: cx.famille, joueur: cx.joueur, vue: cx.vue, apercu: cx.apercu,
     };
@@ -116,17 +117,17 @@ export function initAide({ sb, el, ouvrirFenetre, fermerFenetre, toast, contexte
         [B('Désigner un conducteur'), ' depuis le covoiturage : liste par joueur, avec ses parents.']),
       P('Pendant le pilote, SportEasy reste la source du calendrier (reprise chaque heure) ; ne demandez plus les présences dans SportEasy.'),
     ] },
-    { id: 'partenaires', titre: 'Partenaires', vues: ['partenaires'], pour: (p) => p.partenaires, contenu: (p) => [
-      P('L\'onglet « Partenaires » remplace l\'ancien module de l\'Espace club (en lecture seule).'),
+    { id: 'partenaires', titre: 'Partenaires', vues: ['admin'], pour: (p) => p.partenaires, contenu: (p) => [
+      P('Onglet « Administration », sous-menu « Partenaires » (réservé aux présidents, au trésorier, au secrétaire et à la commission partenaires). Il remplace l\'ancien module de l\'Espace club.'),
       L([B('Tableau de bord'), ' : encaissé et attendu de la saison, comparaison avec la saison précédente, listes de travail.'],
         [B('Entreprises'), ' : fiche avec contrats, échéances, paiements, coordonnées, contacts, documents et historique.'],
         'Les listes de travail sont actionnables : action faite, mail pré-rempli, relance à 7 jours, renouvellement.',
         'Une entreprise fermée ou dont le contact est parti est archivée (avec un motif), jamais supprimée.'),
-      p.codir && !p.commission && !p.admin ? P('Membre du CODIR : vous consultez ; les modifications sont faites par la commission partenaires.') : null,
+
       p.finances ? P(B('Contrôle compta'), ' : pour chaque écriture sans paiement, « Relier » crée le paiement, « Écarter » retire une écriture qui n\'est pas un partenariat (motif obligatoire).') : null,
       P('Vocabulaire : « partenaires », jamais « sponsors ».'),
     ] },
-    { id: 'dons', titre: 'Dons et reçus fiscaux', vues: ['partenaires'], pour: (p) => p.commission || p.finances || p.secretariat || p.bureau, contenu: (p) => [
+    { id: 'dons', titre: 'Dons et reçus fiscaux', vues: ['admin'], pour: (p) => p.commission || p.finances || p.secretariat || p.bureau, contenu: (p) => [
       P('Un don sans contrepartie donne un reçu fiscal (Cerfa 16216 entreprise, 11580 particulier). Un contrat avec panneau ou visibilité est du parrainage : facture, pas de reçu.'),
       p.bureau
         ? L([B('Aperçu du reçu'), ' : PDF officiel barré « non valable », pour vérifier.'],
@@ -148,7 +149,7 @@ export function initAide({ sb, el, ouvrirFenetre, fermerFenetre, toast, contexte
         [B('Clore'), ' une demande en double ou sans objet : ne la supprimez pas, elle reviendrait.'],
         [B('Refuser'), ' envoie un e-mail au demandeur avec le motif.']),
     ] },
-    { id: 'frais', titre: 'Frais des coachs', vues: ['frais'], pour: (p) => p.admin, contenu: () => [
+    { id: 'frais', titre: 'Frais des coachs', vues: ['admin'], pour: (p) => p.admin || p.bureau, contenu: () => [
       P('Relevé des trajets des coachs pour un reçu d\'abandon de frais. Le club ne rembourse pas : les frais lui sont abandonnés.'),
       L('Validez chaque trajet effectué ; la distance aller-retour est calculée par l\'IGN et reste modifiable.',
         'Renseignez la puissance fiscale du véhicule (case P.6 de la carte grise).',
@@ -195,7 +196,7 @@ export function initAide({ sb, el, ouvrirFenetre, fermerFenetre, toast, contexte
     document.addEventListener('keydown', echap, true); obs.observe(document.body, { childList: true });
     document.body.append(fond);
   }
-  const RUBRIQUE_VUE = { avenir: 'convocations', coach: 'equipes', partenaires: 'partenaires', frais: 'frais', admin: 'admin' };
+  const RUBRIQUE_VUE = { avenir: 'convocations', coach: 'equipes', admin: 'admin' };
 
   // ---------- Fenêtre ----------
   async function ouvrir(ongletInitial) {
@@ -236,7 +237,7 @@ export function initAide({ sb, el, ouvrirFenetre, fermerFenetre, toast, contexte
   function dessinerAide(z, p) {
     const actives = RUBRIQUES.filter(r => r.pour(p));
     // Administration réduite (trésorier, secrétaire) : la rubrique « Attestations »
-    const cible = p.vue === 'admin' && !p.admin ? 'attestations' : RUBRIQUE_VUE[p.vue];
+    const cible = p.vue === 'admin' && !p.admin ? (p.partenaires ? 'partenaires' : 'attestations') : RUBRIQUE_VUE[p.vue];
     const ouverte = cible && actives.some(r => r.id === cible) ? cible : 'debut';
     z.replaceChildren(el('p', { class: 'petit' }, 'Aide adaptée à votre profil : ' + profilLisible(p) + '.' + (p.apercu ? ' (Aperçu : profil de la personne observée.)' : '')));
     for (const r of actives) {

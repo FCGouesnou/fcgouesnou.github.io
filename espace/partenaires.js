@@ -5,7 +5,9 @@
          échéances par saison, paiements, documents, historique des actions, mail).
          Lecture : CODIR et commission partenaires ; modification : commission et administrateurs
          (droits appliqués par la base, l'écran ne fait que les refléter).
-  Version : 2.3 - 29/11/2026 - Dons : le mot « null » ne s'affiche plus au-dessus du choix de l'année (présidents, trésorier, secrétaire)
+  Version : 2.4 - 01/01/2027 - affiché dans Administration : sous-menus « Partenaires » et « Dons » (afficher(zone, mode)) ;
+            lecture réservée aux administrateurs, à la commission, au bureau, au trésorier et au secrétaire (plus le Comité directeur)
+            2.3 - 29/11/2026 - Dons : le mot « null » ne s'affiche plus au-dessus du choix de l'année (présidents, trésorier, secrétaire)
             2.2 - 21/11/2026 - vocabulaire : « présidents, trésorier, secrétaire » au lieu de « bureau » dans les textes affichés
             2.1 - 21/11/2026 - dons réservés au bureau (présidents, trésorier, secrétaire, administrateur) :
             la commission dépose une « demande de don » (avis par e-mail au bureau), le bureau modifie,
@@ -121,10 +123,10 @@ export function initPartenaires(ctx) {
   async function initialiser() {
     const { data: roles } = await sb.rpc('mes_roles');
     const r = roles || [];
-    S.lecture = r.some(x => ['admin', 'codir', 'partenaires', 'secretariat'].includes(x.role));
+    S.lecture = r.some(x => ['admin', 'partenaires', 'secretariat', 'finances', 'bureau'].includes(x.role));
     S.peutModifier = r.some(x => ['admin', 'partenaires'].includes(x.role));
     S.peutCompta = S.peutModifier || r.some(x => x.role === 'finances');
-    S.peutDons = S.peutCompta || r.some(x => x.role === 'secretariat');
+    S.peutDons = S.peutCompta || r.some(x => ['secretariat', 'bureau'].includes(x.role));
     S.estAdmin = r.some(x => x.role === 'admin');
     S.clubId = (r[0] || {}).club_id || null;
     // Gestion des dons (validation, envoi, annulation) : bureau et administrateurs, décidé par la base
@@ -154,8 +156,10 @@ export function initPartenaires(ctx) {
   }
 
   // ---------- Liste ----------
-  async function afficher(zone) {
-    S.zone = zone;
+  // mode : 'partenaires' (tableau de bord et entreprises) ou 'dons' (sous-menus de l'Administration)
+  async function afficher(zone, mode) {
+    S.zone = zone; S.mode = mode || null;
+    if (S.mode === 'dons') S.vue = 'dons'; else if (S.mode === 'partenaires' && S.vue === 'dons') S.vue = 'tableau';
     zone.replaceChildren(el('p', { class: 'petit' }, 'Chargement des partenaires...'));
     if (!Object.keys(S.listes).length) await chargerReferentiels();
     await chargerListe();
@@ -166,9 +170,10 @@ export function initPartenaires(ctx) {
     const zone = S.zone; zone.replaceChildren();
     const nav = el('div', { class: 'p-onglets' });
     const corps = el('div', {});
-    [['tableau', 'Tableau de bord'], ['liste', 'Entreprises'], ...(S.peutDons ? [['dons', 'Dons']] : [])].forEach(([v, t]) => nav.append(el('button', {
+    if (S.mode === 'dons') S.vue = 'dons';
+    [['tableau', 'Tableau de bord'], ['liste', 'Entreprises'], ...(S.peutDons && !S.mode ? [['dons', 'Dons']] : [])].forEach(([v, t]) => nav.append(el('button', {
       class: 'onglet' + (S.vue === v ? ' actif' : ''), onclick: () => { S.vue = v; dessiner(); } }, t)));
-    zone.append(nav, corps);
+    if (S.mode === 'dons') zone.append(corps); else zone.append(nav, corps);
     if (S.vue === 'tableau') dessinerTableau(corps); else if (S.vue === 'dons') dessinerDons(corps); else dessinerListe(corps);
   }
   function dessinerListe(zone) {
@@ -1136,5 +1141,5 @@ export function initPartenaires(ctx) {
     document.body.append(a); a.click(); a.remove();
   }
 
-  return { initialiser, afficher };
+  return { initialiser, afficher, peutDons: () => !!S.peutDons };
 }

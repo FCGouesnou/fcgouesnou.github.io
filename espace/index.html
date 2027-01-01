@@ -6,7 +6,10 @@
          réponses aux convocations, vue coach (création d'événements, suivi des réponses,
          composition des équipes A, B, C d'une journée), application installable et notifications
   Fichiers liés : espace/partenaires.js, espace/attestations.js, espace/manifest.webmanifest, espace/sw.js, espace/icone-*.png
-  Version : 0.42 - 01/01/2027 - autorisations photos : « Mon compte » > « Mes autorisations » (module autorisations.js),
+  Version : 0.43 - 01/01/2027 - Administration réservée aux présidents, au trésorier et au secrétaire (rôle « bureau ») :
+            sous-menus Partenaires, Dons et Frais des coachs (plus d'onglets Partenaires ni Frais) ; commission partenaires :
+            Partenaires et Dons seulement ; fin de la consultation des partenaires par le Comité directeur (partenaires.js 2.4)
+            0.42 - 01/01/2027 - autorisations photos : « Mon compte » > « Mes autorisations » (module autorisations.js),
             carte d'accueil prioritaire, liste des coachs (« Autorisations - équipe » dans Mes équipes), suivi et relance
             dans Administration > Autorisations (administrateurs, secrétariat) ; dépôt de photos suspendu par équipe (match.js 1.7)
             0.41 - 01/01/2027 - ergonomie : rubrique « Mon compte » (accès des enfants, notifications, « Voir en tant que »,
@@ -765,14 +768,10 @@
         <button class="onglet actif" data-vue="avenir"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span class="long">À venir</span></button>
         <button class="onglet" data-vue="coach" hidden><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5"/><circle cx="17" cy="9" r="2.5"/><path d="M16.5 14.2c2.6.2 4.4 1.9 5 4.8"/></svg><span class="long">Mes équipes</span></button>
         <button class="onglet a-court" data-vue="admin" hidden><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg><span class="long">Administration</span><span class="court">Admin.</span></button>
-        <button class="onglet" data-vue="partenaires" hidden><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2.5"/><path d="M9 7V5.5A1.5 1.5 0 0 1 10.5 4h3A1.5 1.5 0 0 1 15 5.5V7M3 13h18"/></svg><span class="long">Partenaires</span></button>
-        <button class="onglet a-court" data-vue="frais" hidden><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 16l1.5-5A2 2 0 0 1 8.4 9.5h7.2a2 2 0 0 1 1.9 1.5L19 16"/><rect x="3" y="16" width="18" height="4" rx="1.5"/><circle cx="7.5" cy="18" r=".5"/><circle cx="16.5" cy="18" r=".5"/></svg><span class="long">Frais des coachs</span><span class="court">Frais</span></button>
         <button class="onglet" id="ongletPlus" hidden><svg class="ico" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg><span class="long">Plus</span></button>
       </div>
       <div id="vueAvenir"></div>
       <div id="vueCoach" hidden></div>
-      <div id="vuePartenaires" hidden></div>
-      <div id="vueFrais" hidden></div>
       <div id="vueAdmin" hidden></div>
       <p class="petit" style="text-align:center; margin-top:28px;">Espace club FC Gouesnou - version <span class="version-appli"></span> - pilote</p>
     </div>
@@ -786,8 +785,8 @@
     import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
     // Modules chargés à la demande (seulement pour les rôles concernés, ou au premier usage) :
     // un parent ne télécharge jamais les modules Partenaires et Attestations.
-    const MODULES = { partenaires: './partenaires.js?v=2.3', attestations: './attestations.js?v=1.1', aide: './aide.js?v=1.13', match: './match.js?v=1.7', autorisations: './autorisations.js?v=1.0' };
-    const ROLES_PARTENAIRES = ['admin', 'codir', 'partenaires', 'secretariat', 'finances'];
+    const MODULES = { partenaires: './partenaires.js?v=2.4', attestations: './attestations.js?v=1.1', aide: './aide.js?v=1.14', match: './match.js?v=1.7', autorisations: './autorisations.js?v=1.0' };
+    const ROLES_PARTENAIRES = ['admin', 'partenaires', 'secretariat', 'finances', 'bureau'];
     const ROLES_ATTESTATIONS = ['admin', 'finances', 'secretariat'];
 
     // ---------- Configuration ----------
@@ -797,7 +796,7 @@
     const PAGE_CONTACT = 'https://fcgouesnou.github.io/#contact';
     const FUSEAU = 'Europe/Paris';
     // Version de l'application : à changer ici ET dans espace/version.json à chaque publication
-    const VERSION_APPLI = '0.42';
+    const VERSION_APPLI = '0.43';
 
     const sbReel = createClient(SUPABASE_URL, SUPABASE_CLE, {
       auth: { flowType: 'pkce', detectSessionInUrl: true, persistSession: true }
@@ -947,9 +946,7 @@
       return nouvelle;
     }
     function actualiserVue() {
-      if (vue === 'partenaires' && P) P.afficher($('vuePartenaires'));
-      else if (vue === 'frais') afficherFrais();
-      else if (vue === 'admin') afficherAdmin();
+      if (vue === 'admin') afficherAdmin();
     }
     let actualisationEnCours = false;
     async function actualiser() {
@@ -1107,12 +1104,13 @@
 
     // ---------- Affichage ----------
     let vue = 'avenir';
-    let P = null, partenairesOk = false, A = null, attestationsOk = false, autorisationsSuiviOk = false;
+    let P = null, partenairesOk = false, A = null, attestationsOk = false, autorisationsSuiviOk = false, bureauOk = false;
     async function preparerPartenaires() {
       const { data: roles } = await sb.rpc('mes_roles');
       const r = (roles || []).map(x => x.role);
       partenairesOk = false; attestationsOk = false;
       autorisationsSuiviOk = r.includes('admin') || r.includes('secretariat');
+      bureauOk = r.includes('admin') || r.includes('bureau');
       try {
         if (r.some(x => ROLES_PARTENAIRES.includes(x))) {
           if (!P) P = (await import(MODULES.partenaires)).initPartenaires({ sb, el, toast });
@@ -1123,8 +1121,6 @@
           attestationsOk = await A.initialiser();
         }
       } catch (e) { toast('Module non chargé : ' + (e.message || e)); }
-      document.querySelector('.onglet[data-vue="partenaires"]').hidden = !partenairesOk;
-      if (vue === 'partenaires' && !partenairesOk) vue = 'avenir';
       afficher();
     }
     function afficher() {
@@ -1133,25 +1129,24 @@
       $('btnCompte').textContent = moi ? ((moi.prenom || ' ')[0] + (moi.nom || ' ')[0]).trim().toUpperCase() || '?' : '?';
       const coach = E.coachees.size > 0;
       document.querySelector('.onglet[data-vue="coach"]').hidden = !coach;
-      const fraisOk = AP.suisAdmin && !AP.actif;
-      document.querySelector('.onglet[data-vue="frais"]').hidden = !fraisOk;
+      // Administration : présidents, trésorier, secrétaire (rôle bureau) et administrateurs ; commission partenaires,
+      // trésorier et secrétaire : seulement leurs sous-menus
+      const fraisOk = (AP.suisAdmin || bureauOk) && !AP.actif;
       // Administration : tout pour les administrateurs ; le seul sous-menu « Attestations » pour le trésorier et le secrétaire
-      const adminOk = fraisOk || attestationsOk;
+      const adminOk = fraisOk || attestationsOk || autorisationsSuiviOk || partenairesOk;
       document.querySelector('.onglet[data-vue="admin"]').hidden = !adminOk;
-      if ((vue === 'frais' && !fraisOk) || (vue === 'admin' && !adminOk)) vue = 'avenir';
-      $('onglets').hidden = !coach && !partenairesOk && !fraisOk && !attestationsOk;
+      if (vue === 'admin' && !adminOk) vue = 'avenir';
+      $('onglets').hidden = !coach && !adminOk;
       $('btnNouvel').hidden = !coach || vue !== 'coach';
       $('vueAvenir').hidden = vue !== 'avenir';
       $('vueCoach').hidden = vue !== 'coach';
-      $('vuePartenaires').hidden = vue !== 'partenaires';
-      $('vueFrais').hidden = vue !== 'frais';
       $('vueAdmin').hidden = vue !== 'admin';
       afficherAvenir();
       if (coach) afficherCoach();
       majCarteAutorisations(); majBarre(); regleCartes();
     }
     // Barre d'onglets : en bas sur téléphone ; au-delà de quatre onglets, les derniers passent dans « Plus »
-    const ORDRE_BARRE = ['avenir', 'coach', 'admin', 'partenaires', 'frais'];
+    const ORDRE_BARRE = ['avenir', 'coach', 'admin'];
     const petitEcran = matchMedia('(max-width: 759px)');
     let ongletsPlus = [];
     function majBarre() {
@@ -1176,8 +1171,6 @@
       document.querySelectorAll('#onglets .onglet').forEach(x => x.classList.toggle('actif', x === b));
       afficher();
       if (change && petitEcran.matches) window.scrollTo(0, 0);
-      if (vue === 'partenaires' && P) P.afficher($('vuePartenaires'));
-      if (vue === 'frais') afficherFrais();
       if (vue === 'admin') afficherAdmin();
     });
 
@@ -2447,12 +2440,17 @@
       const z = $('vueAdmin');
       // Trésorier, secrétaire (et aperçu « Voir en tant que ») : seulement le sous-menu « Attestations »
       if (!AP.suisAdmin || AP.actif) {
-        const onglets = [...(attestationsOk && A ? [['attestations', 'Attestations']] : []), ...(autorisationsSuiviOk && !AP.actif ? [['autorisations', 'Autorisations']] : [])];
+        const onglets = [...(partenairesOk && P ? [['partenaires', 'Partenaires']] : []), ...(P && P.peutDons() ? [['dons', 'Dons']] : []),
+          ...(fraisOkAdm() ? [['frais', 'Frais des coachs']] : []),
+          ...(attestationsOk && A ? [['attestations', 'Attestations']] : []), ...(autorisationsSuiviOk && !AP.actif ? [['autorisations', 'Autorisations']] : [])];
         if (!onglets.length) { z.replaceChildren(); return; }
         if (!onglets.some(([k]) => k === ADM.sousR)) ADM.sousR = onglets[0][0];
         const corpsA = el('div', {});
         z.replaceChildren(el('div', { class: 'p-onglets' }, onglets.map(([k, l]) => el('button', { class: 'onglet' + (ADM.sousR === k ? ' actif' : ''), onclick: () => { ADM.sousR = k; afficherAdmin(); } }, l))), corpsA);
-        if (ADM.sousR === 'attestations') A.afficher(corpsA);
+        if (ADM.sousR === 'partenaires') P.afficher(corpsA, 'partenaires');
+        else if (ADM.sousR === 'dons') P.afficher(corpsA, 'dons');
+        else if (ADM.sousR === 'frais') afficherFrais(corpsA);
+        else if (ADM.sousR === 'attestations') A.afficher(corpsA);
         else (await chargerAutorisations()).suivi(corpsA, false);
         return;
       }
@@ -2464,7 +2462,8 @@
       const a = t.activite || {};
       const recents = t.comptes.filter(c => c.derniere && Date.now() - new Date(c.derniere) < 7 * 86400000).length;
       const notifs = t.comptes.filter(c => c.appareils > 0).length;
-      const sous = el('div', { class: 'p-onglets' }, [['synthese', 'Synthèse'], ['comptes', 'Comptes (' + t.comptes.length + ')'],
+      const sous = el('div', { class: 'p-onglets' }, [['synthese', 'Synthèse'], ...(partenairesOk && P ? [['partenaires', 'Partenaires']] : []), ...(P && P.peutDons() ? [['dons', 'Dons']] : []),
+        ['frais', 'Frais des coachs'], ['comptes', 'Comptes (' + t.comptes.length + ')'],
         ['inviter', 'À inviter (' + t.a_inviter.length + ')'], ['retours', 'Retours' + (t.retours_nouveaux ? ' (' + t.retours_nouveaux + ')' : '')],
         ...(attestationsOk && A ? [['attestations', 'Attestations' + (a.attestations_a_controler ? ' (' + a.attestations_a_controler + ')' : '')]] : []), ['autorisations', 'Autorisations' + (t.autorisations_manquantes ? ' (' + t.autorisations_manquantes + ')' : '')], ['apercus', 'Aperçus']].map(([k, l]) =>
         el('button', { class: 'onglet' + (ADM.sous === k ? ' actif' : ''), onclick: () => { ADM.sous = k; afficherAdmin(); } }, l)));
@@ -2489,7 +2488,7 @@
           }),
           el('h4', { class: 'p-titre' }, 'À traiter'),
           ...[[a.propositions_sporteasy, 'proposition(s) de mise à jour SportEasy', 'carte orange de l\'accueil'],
-              [a.dons_a_valider, 'don(s) à valider', 'Partenaires > Dons'],
+              [a.dons_a_valider, 'don(s) à valider', 'Administration > Dons'],
               [a.attestations_a_controler, 'attestation(s) à contrôler', 'Administration > Attestations'],
               [a.notifications_attente, 'notification(s) en attente d\'envoi', 'envoi automatique chaque minute']]
             .map(([n, l, ou]) => el('div', { class: 'p-ligne' }, el('div', { class: 'p-ligne-nom' }, (n || 0) + ' ' + l, el('small', {}, ou)))));
@@ -2509,6 +2508,12 @@
         await afficherRetours(corps);
       } else if (ADM.sous === 'attestations' && attestationsOk && A) {
         A.afficher(corps);
+      } else if (ADM.sous === 'partenaires' && P) {
+        P.afficher(corps, 'partenaires');
+      } else if (ADM.sous === 'dons' && P) {
+        P.afficher(corps, 'dons');
+      } else if (ADM.sous === 'frais') {
+        afficherFrais(corps);
       } else if (ADM.sous === 'autorisations') {
         (await chargerAutorisations()).suivi(corps, true);
       } else {
@@ -2558,16 +2563,19 @@
     const kmTxt = (n) => n == null ? '-' : Number(n).toLocaleString('fr-FR', { maximumFractionDigits: 1 }) + ' km';
     const LIB_CV = (cv, el) => cv == null ? 'véhicule à renseigner' : (cv <= 3 ? '3 CV et moins' : cv >= 7 ? '7 CV et plus' : cv + ' CV') + (el ? ', électrique' : '');
 
-    async function afficherFrais() {
-      const z = $('vueFrais'); z.replaceChildren();
-      if (!AP.suisAdmin || AP.actif) return;
+    let zoneFrais = null;
+    const fraisOkAdm = () => (AP.suisAdmin || bureauOk) && !AP.actif;
+    async function afficherFrais(zone) {
+      if (zone) zoneFrais = zone;
+      const z = zoneFrais; if (!z) return; z.replaceChildren();
+      if (!fraisOkAdm()) return;
       FR.depuis = FR.depuis || debutSaison(); FR.jusqua = FR.jusqua || isoJour(new Date());
       const sous = el('div', { class: 'p-onglets' }, [['trajets', 'Trajets à valider'], ['vehicules', 'Véhicules'], ['releve', 'Relevé à date']].map(([k, t]) =>
         el('button', { class: 'onglet' + (FR.sous === k ? ' actif' : ''), onclick: () => { FR.sous = k; afficherFrais(); } }, t)));
       const d1 = el('input', { type: 'date', value: FR.depuis }), d2 = el('input', { type: 'date', value: FR.jusqua });
       const periode = el('div', { class: 'fr-periode' }, 'Du', d1, 'au', d2,
         el('button', { class: 'mini', onclick: () => { FR.depuis = d1.value || debutSaison(); FR.jusqua = d2.value || isoJour(new Date()); afficherFrais(); } }, 'Afficher'));
-      z.append(el('p', { class: 'petit' }, 'Réservé aux administrateurs. Frais de déplacement des coachs et dirigeants, en vue d\'un abandon de frais (Cerfa 11580*05, après délibération du CODIR).'), sous);
+      z.append(el('p', { class: 'petit' }, 'Réservé aux présidents, au trésorier, au secrétaire et aux administrateurs. Frais de déplacement des coachs et dirigeants, en vue d\'un abandon de frais (Cerfa 11580*05, après délibération du CODIR).'), sous);
       const corps = el('div', {}); z.append(...(FR.sous === 'vehicules' ? [] : [periode]), corps);
       corps.append(el('p', { class: 'vide' }, 'Chargement…'));
       try {
