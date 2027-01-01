@@ -6,7 +6,10 @@
          réponses aux convocations, vue coach (création d'événements, suivi des réponses,
          composition des équipes A, B, C d'une journée), application installable et notifications
   Fichiers liés : espace/partenaires.js, espace/attestations.js, espace/manifest.webmanifest, espace/sw.js, espace/icone-*.png
-  Version : 0.41 - 01/01/2027 - ergonomie : rubrique « Mon compte » (accès des enfants, notifications, « Voir en tant que »,
+  Version : 0.42 - 01/01/2027 - autorisations photos : « Mon compte » > « Mes autorisations » (module autorisations.js),
+            carte d'accueil prioritaire, liste des coachs (« Autorisations - équipe » dans Mes équipes), suivi et relance
+            dans Administration > Autorisations (administrateurs, secrétariat) ; dépôt de photos suspendu par équipe (match.js 1.7)
+            0.41 - 01/01/2027 - ergonomie : rubrique « Mon compte » (accès des enfants, notifications, « Voir en tant que »,
             données personnelles, déconnexion) ; barre d'onglets en bas sur téléphone, avec « Plus » au-delà de quatre ;
             une seule carte à la fois en haut de l'accueil ; en-tête allégé (actualisation en glissant vers le bas
             et au retour dans l'application, carte « Nouvelle version »)
@@ -672,6 +675,41 @@
       body.avec-barre .flottant { bottom: calc(86px + env(safe-area-inset-bottom)); }
       body.avec-barre .toast { bottom: calc(150px + env(safe-area-inset-bottom)); }
     }
+
+    /* ===== Autorisations photos 0.42 ===== */
+    .aut-intro { background: var(--bleu-clair); border-radius: 12px; padding: 11px 12px; font-size: .86rem; line-height: 1.5; margin-bottom: 12px; }
+    .aut-licencie { border: 1px solid #e2e6ef; border-radius: 14px; padding: 12px; margin-bottom: 12px; }
+    .aut-nom { font-weight: 700; font-family: Sora, Inter, sans-serif; color: var(--marine); display: flex; justify-content: space-between; gap: 8px; align-items: baseline; flex-wrap: wrap; }
+    .aut-nom small { font-weight: 400; font-family: Inter, sans-serif; color: var(--gris); font-size: .78rem; }
+    .aut-qui { font-size: .8rem; color: var(--gris); margin: 2px 0 6px; }
+    .aut-question { border-top: 1px solid var(--gris-clair); padding: 10px 0 4px; }
+    .aut-qtitre { font-weight: 600; font-size: .88rem; color: var(--bleu); margin-bottom: 3px; }
+    .aut-qtexte { font-size: .86rem; line-height: 1.45; margin-bottom: 8px; }
+    .aut-sous { display: flex; align-items: center; gap: 8px; margin: 6px 0; font-size: .86rem; }
+    .aut-sous > span { flex: 1; }
+    .aut-on { display: flex; gap: 6px; }
+    .aut-on button { min-width: 60px; min-height: 44px; border: 1.5px solid #d5dbe7; background: #fff; border-radius: 12px; font-weight: 600; font-size: .88rem; cursor: pointer; color: var(--texte); }
+    .aut-large .aut-on button { flex: 1; }
+    .aut-on button.oui.choisi { background: var(--vert); border-color: var(--vert); color: #fff; }
+    .aut-on button.non.choisi { background: var(--rouge); border-color: var(--rouge); color: #fff; }
+    .aut-autre { display: flex !important; gap: 10px; align-items: flex-start; font-size: .84rem !important; font-weight: 400 !important; color: var(--texte) !important; line-height: 1.4;
+      background: var(--gris-clair); border-radius: 12px; padding: 10px 12px; margin: 10px 0 8px; cursor: pointer; }
+    .aut-autre input { width: 20px; height: 20px; margin: 0; flex: none; }
+    .aut-manque { font-size: .8rem; color: var(--orange); margin: 4px 0 0; }
+    .aut-resume { display: grid; gap: 4px; margin: 8px 0; }
+    .aut-resume div { display: flex; justify-content: space-between; gap: 8px; font-size: .88rem; }
+    .r-oui { color: var(--vert); font-weight: 600; } .r-non { color: var(--rouge); font-weight: 600; } .r-sans { color: var(--orange); font-weight: 600; }
+    .aut-historique { font-size: .8rem; margin-top: 6px; } .aut-historique summary { color: var(--bleu); cursor: pointer; font-weight: 500; }
+    .aut-historique ul { margin: 6px 0 0; padding-left: 16px; color: var(--gris); }
+    .aut-mentions { font-size: .76rem; color: var(--gris); line-height: 1.5; border-top: 1px solid var(--gris-clair); margin-top: 14px; padding-top: 10px; display: grid; gap: 4px; }
+    .aut-mentions a { color: var(--bleu); }
+    .aut-joueur { display: flex; justify-content: space-between; gap: 8px; align-items: center; padding: 8px 0; border-top: 1px solid var(--gris-clair); font-size: .9rem; }
+    .aut-marques { display: flex; gap: 4px; flex-wrap: wrap; justify-content: flex-end; }
+    .m { font-size: .72rem; font-weight: 600; border-radius: 6px; padding: 3px 7px; white-space: nowrap; }
+    .m-rouge { background: var(--rouge-clair); color: var(--rouge); } .m-orange { background: var(--orange-clair); color: var(--orange); }
+    .aut-bloc { margin-bottom: 12px; } .aut-bloc .p-boutons { margin-top: 6px; }
+    .carte-notif.autorisations { background: var(--orange-clair); box-shadow: none; }
+    .photos-suspendu { background: var(--gris-clair); border-radius: 12px; padding: 10px 12px; font-size: .86rem; line-height: 1.45; margin: 8px 0; }
   </style>
 </head>
 <body>
@@ -720,6 +758,7 @@
       <div id="bandeauApercu" class="bandeau-apercu" hidden></div>
       <p class="bonjour" id="bonjour"></p>
       <div id="carteVersion" class="carte-notif version" hidden></div>
+      <div id="carteAutorisations" class="carte-notif autorisations" hidden></div>
       <div id="carteSportEasy" class="carte-notif se" hidden></div>
       <div id="carteNotif" class="carte-notif" hidden></div>
       <div class="onglets" id="onglets" hidden>
@@ -747,7 +786,7 @@
     import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
     // Modules chargés à la demande (seulement pour les rôles concernés, ou au premier usage) :
     // un parent ne télécharge jamais les modules Partenaires et Attestations.
-    const MODULES = { partenaires: './partenaires.js?v=2.3', attestations: './attestations.js?v=1.1', aide: './aide.js?v=1.12', match: './match.js?v=1.6' };
+    const MODULES = { partenaires: './partenaires.js?v=2.3', attestations: './attestations.js?v=1.1', aide: './aide.js?v=1.13', match: './match.js?v=1.7', autorisations: './autorisations.js?v=1.0' };
     const ROLES_PARTENAIRES = ['admin', 'codir', 'partenaires', 'secretariat', 'finances'];
     const ROLES_ATTESTATIONS = ['admin', 'finances', 'secretariat'];
 
@@ -758,7 +797,7 @@
     const PAGE_CONTACT = 'https://fcgouesnou.github.io/#contact';
     const FUSEAU = 'Europe/Paris';
     // Version de l'application : à changer ici ET dans espace/version.json à chaque publication
-    const VERSION_APPLI = '0.41';
+    const VERSION_APPLI = '0.42';
 
     const sbReel = createClient(SUPABASE_URL, SUPABASE_CLE, {
       auth: { flowType: 'pkce', detectSessionInUrl: true, persistSession: true }
@@ -1005,6 +1044,9 @@
         E.accesEnfants = [];
         if ((enfants || []).length) { const { data: ae } = await sb.rpc('mes_enfants_acces'); E.accesEnfants = ae || []; }
       }
+      // Autorisations photos : licenciés dont la personne répond (elle-même si majeure, ses enfants mineurs)
+      E.autorisations = null;
+      if (!AP.actif && E.fiches.length) { const { data: au } = await sb.rpc('mes_autorisations'); E.autorisations = au || null; }
 
       const [{ data: mesEq }, { data: coachEq }] = await Promise.all([sb.rpc('mes_equipes'), sb.rpc('equipes_coachees')]);
       E.coachees = new Set(coachEq || []);
@@ -1051,7 +1093,7 @@
 
     // ---------- Cartes de l'accueil : une seule à la fois, la plus importante ----------
     // Chaque carte note si elle a quelque chose à dire (data-veut) ; seule la première de la liste s'affiche.
-    const CARTES = ['carteVersion', 'carteSportEasy', 'carteNotif', 'carteEnfant'];
+    const CARTES = ['carteVersion', 'carteAutorisations', 'carteSportEasy', 'carteNotif', 'carteEnfant'];
     function marquerCarte(id) { const c = $(id); if (c) c.dataset.veut = String(!c.hidden); regleCartes(); }
     function regleCartes() {
       let prise = false;
@@ -1065,11 +1107,12 @@
 
     // ---------- Affichage ----------
     let vue = 'avenir';
-    let P = null, partenairesOk = false, A = null, attestationsOk = false;
+    let P = null, partenairesOk = false, A = null, attestationsOk = false, autorisationsSuiviOk = false;
     async function preparerPartenaires() {
       const { data: roles } = await sb.rpc('mes_roles');
       const r = (roles || []).map(x => x.role);
       partenairesOk = false; attestationsOk = false;
+      autorisationsSuiviOk = r.includes('admin') || r.includes('secretariat');
       try {
         if (r.some(x => ROLES_PARTENAIRES.includes(x))) {
           if (!P) P = (await import(MODULES.partenaires)).initPartenaires({ sb, el, toast });
@@ -1105,7 +1148,7 @@
       $('vueAdmin').hidden = vue !== 'admin';
       afficherAvenir();
       if (coach) afficherCoach();
-      majBarre(); regleCartes();
+      majCarteAutorisations(); majBarre(); regleCartes();
     }
     // Barre d'onglets : en bas sur téléphone ; au-delà de quatre onglets, les derniers passent dans « Plus »
     const ORDRE_BARRE = ['avenir', 'coach', 'admin', 'partenaires', 'frais'];
@@ -1773,6 +1816,36 @@
       });
     }
 
+    // ---------- Autorisations photos (module autorisations.js, chargé au premier usage) ----------
+    let autModule = null;
+    async function chargerAutorisations() {
+      if (!autModule) autModule = (await import(MODULES.autorisations)).initAutorisations({ sb, el, ouvrirFenetre, fermerFenetre, toast, enApercu: () => !!AP.actif });
+      return autModule;
+    }
+    const autAttendues = () => (((E.autorisations || {}).licencies) || []).reduce((n, l) => n + ['club', 'site', 'reseaux'].filter(q => !(l.reponses || {})[q]).length, 0);
+    function majCarteAutorisations() {
+      const c = $('carteAutorisations'); c.replaceChildren();
+      const lic = ((E.autorisations || {}).licencies) || [];
+      const n = autAttendues();
+      c.hidden = !n || !!AP.actif;
+      if (!c.hidden) {
+        const prenoms = lic.filter(l => ['club', 'site', 'reseaux'].some(q => !(l.reponses || {})[q])).map(l => l.qualite === 'lui-meme' ? 'vous' : l.prenom);
+        c.append(el('div', { class: 'texte' }, el('strong', {}, 'Autorisations photos : ' + n + ' réponse' + (n > 1 ? 's' : '') + ' attendue' + (n > 1 ? 's' : '')),
+          el('small', {}, 'Le club vous demande votre accord pour les photos (' + prenoms.join(', ').replace(/, ([^,]*)$/, ' et $1') + '). Chaque réponse est facultative ; un refus n\'a aucune conséquence sur la licence.')),
+          el('button', { class: 'mini principal', onclick: ouvrirAutorisations }, 'Répondre'));
+      }
+      marquerCarte('carteAutorisations');
+    }
+    async function ouvrirAutorisations() {
+      try {
+        const m = await chargerAutorisations();
+        m.ouvrir(E.autorisations, (d) => { E.autorisations = d; majCarteAutorisations(); });
+      } catch (e) { toast('Erreur : ' + (e.message || e)); }
+    }
+    async function ouvrirAutorisationsEquipe(id, nom) {
+      try { (await chargerAutorisations()).equipe(id, nom); } catch (e) { toast('Erreur : ' + (e.message || e)); }
+    }
+
     // ---------- Mon compte : famille, appareil, outils, déconnexion ----------
     function ouvrirCompte() {
       const moi = E.fiches[0];
@@ -1782,10 +1855,12 @@
       ouvrirFenetre('Mon compte', (f) => {
         f.append(el('div', { class: 'compte-id' }, el('span', { class: 'btn-compte' }, $('btnCompte').textContent),
           el('div', {}, el('strong', {}, moi ? moi.prenom + ' ' + moi.nom : 'Mon compte'), el('small', {}, (session && session.user && session.user.email) || ''))));
-        if (eligibles.length && !AP.actif) {
-          const ok = eligibles.filter(x => x.autorise_le).length;
-          f.append(el('div', { class: 'compte-section' }, 'Ma famille'),
-            ligne('🧒', 'Accès de mes enfants', ok ? ok + ' sur ' + eligibles.length + ' autorisé' + (ok > 1 ? 's' : '') : 'Votre enfant répond lui-même à ses convocations', () => { fermerFenetre(); ouvrirAccesEnfants(); }));
+        const autLic = ((E.autorisations || {}).licencies) || [];
+        if ((eligibles.length || autLic.length) && !AP.actif) {
+          const ok = eligibles.filter(x => x.autorise_le).length, n = autAttendues();
+          f.append(el('div', { class: 'compte-section' }, eligibles.length || autLic.some(l => l.qualite === 'parent') ? 'Ma famille' : 'Photos'),
+            autLic.length ? ligne('📷', 'Mes autorisations', n ? n + ' réponse' + (n > 1 ? 's' : '') + ' attendue' + (n > 1 ? 's' : '') : 'Autorisations photos à jour', () => { fermerFenetre(); ouvrirAutorisations(); }) : null,
+            eligibles.length ? ligne('🧒', 'Accès de mes enfants', ok ? ok + ' sur ' + eligibles.length + ' autorisé' + (ok > 1 ? 's' : '') : 'Votre enfant répond lui-même à ses convocations', () => { fermerFenetre(); ouvrirAccesEnfants(); }) : null);
         }
         if (!AP.actif) {
           const notif = el('div', { id: 'compteNotif', class: 'carte-notif dans-compte' }, el('div', { class: 'texte' }, 'Notifications…'));
@@ -1839,7 +1914,8 @@
       const eqs = [...E.coachees].map(id => E.equipes.get(id)).filter(Boolean);
       if (eqs.length) zone.append(el('div', { class: 'taches-equipes' },
         [boutonMatchsPasses()].concat(eqs.flatMap(q => [el('button', { class: 'mini', onclick: () => gererTaches(q.id) }, 'Tâches de match - ' + q.nom),
-          el('button', { class: 'mini', onclick: () => MT.ouvrirStats(q.id, q.nom) }, 'Statistiques - ' + q.nom)]))));
+          el('button', { class: 'mini', onclick: () => MT.ouvrirStats(q.id, q.nom) }, 'Statistiques - ' + q.nom),
+          el('button', { class: 'mini', onclick: () => ouvrirAutorisationsEquipe(q.id, q.nom) }, '📷 Autorisations - ' + q.nom)]))));
       if (!liste.length) { zone.append(el('p', { class: 'vide' }, 'Aucun événement à venir. Créez-en un avec le bouton « + Nouvel événement ».')); return; }
       let jour = '';
       for (const evt of liste) {
@@ -2371,21 +2447,26 @@
       const z = $('vueAdmin');
       // Trésorier, secrétaire (et aperçu « Voir en tant que ») : seulement le sous-menu « Attestations »
       if (!AP.suisAdmin || AP.actif) {
-        if (!attestationsOk || !A) { z.replaceChildren(); return; }
+        const onglets = [...(attestationsOk && A ? [['attestations', 'Attestations']] : []), ...(autorisationsSuiviOk && !AP.actif ? [['autorisations', 'Autorisations']] : [])];
+        if (!onglets.length) { z.replaceChildren(); return; }
+        if (!onglets.some(([k]) => k === ADM.sousR)) ADM.sousR = onglets[0][0];
         const corpsA = el('div', {});
-        z.replaceChildren(el('div', { class: 'p-onglets' }, el('button', { class: 'onglet actif' }, 'Attestations')), corpsA);
-        A.afficher(corpsA); return;
+        z.replaceChildren(el('div', { class: 'p-onglets' }, onglets.map(([k, l]) => el('button', { class: 'onglet' + (ADM.sousR === k ? ' actif' : ''), onclick: () => { ADM.sousR = k; afficherAdmin(); } }, l))), corpsA);
+        if (ADM.sousR === 'attestations') A.afficher(corpsA);
+        else (await chargerAutorisations()).suivi(corpsA, false);
+        return;
       }
       z.replaceChildren(el('p', { class: 'petit' }, 'Chargement...'));
       const { data: t, error } = await sbReel.rpc('admin_tableau');
       if (error) { z.replaceChildren(el('p', { class: 'vide' }, 'Administration indisponible : ' + error.message)); return; }
       { const { count } = await sbReel.from('retours').select('id', { count: 'exact', head: true }).eq('statut', 'nouveau'); t.retours_nouveaux = count || 0; }
+      { const { data: su } = await sbReel.rpc('autorisations_suivi'); t.autorisations_manquantes = (su || []).reduce((n, q) => n + q.sans_reponse.length, 0); }
       const a = t.activite || {};
       const recents = t.comptes.filter(c => c.derniere && Date.now() - new Date(c.derniere) < 7 * 86400000).length;
       const notifs = t.comptes.filter(c => c.appareils > 0).length;
       const sous = el('div', { class: 'p-onglets' }, [['synthese', 'Synthèse'], ['comptes', 'Comptes (' + t.comptes.length + ')'],
         ['inviter', 'À inviter (' + t.a_inviter.length + ')'], ['retours', 'Retours' + (t.retours_nouveaux ? ' (' + t.retours_nouveaux + ')' : '')],
-        ...(attestationsOk && A ? [['attestations', 'Attestations' + (a.attestations_a_controler ? ' (' + a.attestations_a_controler + ')' : '')]] : []), ['apercus', 'Aperçus']].map(([k, l]) =>
+        ...(attestationsOk && A ? [['attestations', 'Attestations' + (a.attestations_a_controler ? ' (' + a.attestations_a_controler + ')' : '')]] : []), ['autorisations', 'Autorisations' + (t.autorisations_manquantes ? ' (' + t.autorisations_manquantes + ')' : '')], ['apercus', 'Aperçus']].map(([k, l]) =>
         el('button', { class: 'onglet' + (ADM.sous === k ? ' actif' : ''), onclick: () => { ADM.sous = k; afficherAdmin(); } }, l)));
       const corps = el('div', {});
       z.replaceChildren(sous, corps);
@@ -2428,6 +2509,8 @@
         await afficherRetours(corps);
       } else if (ADM.sous === 'attestations' && attestationsOk && A) {
         A.afficher(corps);
+      } else if (ADM.sous === 'autorisations') {
+        (await chargerAutorisations()).suivi(corps, true);
       } else {
         corps.append(el('p', { class: 'petit' }, 'Les 20 derniers « Voir en tant que », notés au journal.'),
           ...(t.apercus.length ? t.apercus.map(x => el('div', { class: 'p-ligne' },

@@ -9,7 +9,8 @@
          Pendant un « Voir en tant que », l'aide suit le profil de la personne observée.
          Captures d'écran (dossier espace/aide, images WebP) : produites à partir de la vraie application
          avec des données fictives, régénérées à chaque version qui change l'apparence (IMAGES_VERSION).
-  Version : 1.12 - 01/01/2027 - ergonomie 0.41 : rubrique « Mon compte », barre d'onglets en bas, actualisation sans bouton
+  Version : 1.13 - 01/01/2027 - rubrique « Autorisations photos »
+            1.12 - 01/01/2027 - ergonomie 0.41 : rubrique « Mon compte », barre d'onglets en bas, actualisation sans bouton
             1.11 - 08/12/2026 - Attestations dans Administration
             1.10 - 21/11/2026 - « Responsable du direct » ; accès ouvert par les parents jusqu'à 15 ans
             1.9 - 21/11/2026 - accès des enfants dès U12, ouvert par les parents
@@ -66,6 +67,16 @@ export function initAide({ sb, el, ouvrirFenetre, fermerFenetre, toast, contexte
         'Un joueur répond lui-même à partir de 16 ans ; ses parents gardent la main.'),
       p.famille ? P(B('Dès U12'), ' et jusqu\'à 15 ans, vous pouvez autoriser votre enfant à répondre lui-même depuis son téléphone : « Mon compte » > « Accès de mes enfants », avec sa propre adresse e-mail. Vous êtes prévenu de chacune de ses réponses et pouvez la modifier ; il ne voit ni le covoiturage, ni les tâches, ni les téléphones. Vous pouvez retirer cet accès à tout moment.') : null,
       p.famille ? P('Pendant le pilote, les réponses aux convocations se font uniquement ici, plus dans SportEasy.') : null,
+    ] },
+    { id: 'autorisations', titre: 'Autorisations photos', pour: (p) => p.famille || p.joueur || p.coach || p.admin || p.roles.has('secretariat'), contenu: (p) => [
+      P('Le club demande votre accord pour les photos prises pendant ses activités. Chaque réponse est facultative et indépendante ; un refus n\'a aucune conséquence sur la licence.'),
+      (p.famille || p.joueur) ? L([B('Où répondre'), ' : « Mon compte » (le rond à vos initiales, en haut à droite) > « Mes autorisations », ou bouton « Répondre » de la carte d\'accueil.'],
+        [B('Questions'), ' : photos réservées au club (Espace club et photothèque) ; publication sur le site ; publication sur les réseaux sociaux. « Oui » ou « Non », rien n\'est coché d\'avance.'],
+        [B('Enfant mineur'), ' : un parent répond, avec l\'avis de l\'enfant s\'il est en âge de comprendre, et coche la case de l\'accord de l\'autre parent (ou « personne d\'autre n\'exerce l\'autorité parentale ») ; sans cette case, aucun « Oui » n\'est enregistré. Un joueur majeur répond lui-même.'],
+        [B('Après'), ' : un récapitulatif part par e-mail. Vous pouvez changer d\'avis à tout moment (« Modifier ») ; un « Non » donné plus tard masque aussitôt les photos dans l\'Espace club.'],
+        'Sans réponse, la réponse vaut refus.') : null,
+      p.coach ? P(B('Coachs et dirigeants'), ' : bouton « 📷 Autorisations - équipe » de l\'onglet Mes équipes : qui ne doit pas être photographié ou publié (une réponse manquante vaut refus). Le dépôt de photos des matchs peut être suspendu pour l\'équipe le temps du recueil. En cas de retrait d\'un accord, les photos des matchs du joueur reviennent « à valider » : supprimez celles où il apparaît.') : null,
+      (p.admin || p.roles.has('secretariat')) ? P(B('Suivi'), ' : Administration > Autorisations : réponses par équipe, liste des familles sans réponse, « Relancer » (au plus une fois par semaine pour chacune)', p.admin ? ', suspension ou reprise du dépôt de photos par équipe.' : '.') : null,
     ] },
     { id: 'covoiturage', titre: 'Covoiturage', vues: ['avenir'], pour: (p) => p.famille || p.coach, captures: () => [['covoiturage', 'Voitures proposées et places recherchées']], contenu: () => [
       P('Pour les matchs et tournois à venir, à domicile comme à l\'extérieur (pas les entraînements).'),

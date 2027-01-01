@@ -12,7 +12,8 @@
          - Statistiques : bilan, buteurs, passeurs, temps de jeu, cartons, présence aux entraînements, matchs
            de la saison. Toute l'équipe pour les coachs, administrateurs et présidents ; chaque joueur et sa
            famille seulement pour lui (contrôlé par la base : fonctions match_direct et stats_equipe).
-  Version : 1.6 - 21/11/2026 - « Délégué du match » renommé « Responsable du direct » (distinct du dirigeant délégué FFF)
+  Version : 1.7 - 01/01/2027 - photos : dépôt suspendu par équipe (recueil des autorisations photos), message à la place du bouton
+            1.6 - 21/11/2026 - « Délégué du match » renommé « Responsable du direct » (distinct du dirigeant délégué FFF)
             1.5 - 21/11/2026 - composition : titulaires et remplaçants choisis dès le départ (match_groupe_enregistrer)
             1.4 - 21/11/2026 - listes du direct : « Sur le terrain » puis « Remplaçants » une fois la composition enregistrée ; remplacement : sortant parmi le terrain, entrant parmi les remplaçants
             1.3 - 21/11/2026 - listes de joueurs limitées aux convoqués non absents (toute l'équipe sur demande dans la composition) ; titulaires en vert
@@ -307,7 +308,8 @@ export function initMatch({ sb, el, ouvrirFenetre, fermerFenetre, toast, enAperc
         el('p', { class: 'petit' }, titre + '. ' + (d.peut_valider
           ? 'Vos photos sont visibles tout de suite ; celles des familles attendent votre accord.'
           : 'Vos photos seront visibles de l\'équipe après validation du coach.')),
-        lecture ? el('p', { class: 'petit' }, 'Aperçu en lecture seule.') : el('div', { class: 'photos-depot' },
+        lecture ? el('p', { class: 'petit' }, 'Aperçu en lecture seule.') : d.depot_suspendu ? el('div', { class: 'photos-suspendu' },
+          '📷 Le dépôt de photos est suspendu le temps de recueillir les autorisations des familles. Les photos déjà déposées restent visibles par l\'équipe.') : el('div', { class: 'photos-depot' },
           el('button', { class: 'btn principal', onclick: () => entree.click() }, '📷 Ajouter des photos'), entree, etat,
           el('p', { class: 'petit' }, 'Photos réservées à l\'équipe et au club. Respectez le choix des familles qui ne souhaitent pas que leur enfant soit photographié.')),
         attente.length ? el('h4', { class: 'p-titre' }, (d.peut_valider ? 'À valider' : 'En attente de validation') + ' (' + attente.length + ')') : null,
