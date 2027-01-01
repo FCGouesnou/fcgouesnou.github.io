@@ -6,7 +6,11 @@
          réponses aux convocations, vue coach (création d'événements, suivi des réponses,
          composition des équipes A, B, C d'une journée), application installable et notifications
   Fichiers liés : espace/partenaires.js, espace/attestations.js, espace/manifest.webmanifest, espace/sw.js, espace/icone-*.png
-  Version : 0.40 - 08/12/2026 - « Attestations » rangé dans Administration (sous-menu) ; le trésorier et le secrétaire voient
+  Version : 0.41 - 01/01/2027 - ergonomie : rubrique « Mon compte » (accès des enfants, notifications, « Voir en tant que »,
+            données personnelles, déconnexion) ; barre d'onglets en bas sur téléphone, avec « Plus » au-delà de quatre ;
+            une seule carte à la fois en haut de l'accueil ; en-tête allégé (actualisation en glissant vers le bas
+            et au retour dans l'application, carte « Nouvelle version »)
+            0.40 - 08/12/2026 - « Attestations » rangé dans Administration (sous-menu) ; le trésorier et le secrétaire voient
             une Administration réduite à ce seul sous-menu
             0.39.2 - 29/11/2026 - Dons : mot « null » parasite retiré (partenaires.js 2.3)
             0.39.1 - 21/11/2026 - « Responsable du direct » (au lieu de « Délégué du match ») ; accès ouvert par les parents jusqu'à 15 ans
@@ -628,6 +632,46 @@
     .carte-connexion h1 { font-family: Bungee, sans-serif; font-weight: 400; font-size: 1.5rem; color: var(--marine); }
     .neon-connexion { font-family: Bungee, sans-serif; color: #e9f5ff; font-size: 1.3rem; text-align: center; margin-bottom: 18px;
       text-shadow: 0 0 6px var(--neon), 0 0 18px #3d8bff, 0 0 32px #2b55c9; }
+
+    /* ===== Ergonomie 0.41 : Mon compte, barre d'onglets en bas, une carte à la fois ===== */
+    .entete { flex-wrap: nowrap; }
+    .entete h2 { flex: 1 1 auto; }
+    .btn-compte { width: 40px; min-height: 40px !important; padding: 0 !important; border-radius: 50% !important; font-family: Sora, Inter, sans-serif; font-weight: 700;
+      font-size: .9rem !important; background: #fff !important; color: var(--marine) !important; box-shadow: 0 0 0 3px rgba(124,196,255,.35); flex: none; }
+    .entete #btnAide { flex: none; }
+    .carte-notif.version { background: #fff4cc; box-shadow: none; }
+    .compte-id { display: flex; gap: 12px; align-items: center; margin: 0 0 14px; }
+    .compte-id .btn-compte { width: 48px; height: 48px; display: grid; place-items: center; border-radius: 50%; box-shadow: 0 0 0 3px var(--bleu-clair); font-size: 1rem; }
+    .compte-id strong { display: block; font-family: Sora, Inter, sans-serif; color: var(--marine); }
+    .compte-id small { color: var(--gris); font-size: .82rem; overflow-wrap: anywhere; }
+    .compte-section { margin: 16px 0 6px; font-size: .78rem; font-weight: 600; color: var(--gris); }
+    .compte-ligne { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; border: 0; background: #fff; border-radius: 14px; padding: 13px 14px;
+      box-shadow: 0 1px 3px rgba(16,35,92,.08); margin-bottom: 8px; cursor: pointer; color: var(--texte); font: inherit; text-decoration: none; min-height: 52px; }
+    .compte-ligne > span:first-child { font-size: 1.15rem; width: 26px; text-align: center; flex: none; }
+    .compte-ligne .texte { flex: 1; min-width: 0; font-weight: 600; font-size: .92rem; }
+    .compte-ligne .texte small { display: block; font-weight: 400; color: var(--gris); font-size: .78rem; margin-top: 2px; }
+    .compte-ligne::after { content: "›"; color: var(--gris); font-size: 1.3rem; line-height: 1; }
+    .compte-ligne.sortir { color: var(--rouge); }
+    .compte-ligne.sortir::after { content: none; }
+    .carte-notif.dans-compte { margin: 0 0 8px; box-shadow: 0 1px 3px rgba(16,35,92,.08); }
+    .flottant { z-index: 14; } /* au-dessus des cartes (la zone de contenu a son propre plan) */
+    .onglet .ico { display: none; }
+    .onglet .court { display: none; }
+    .onglet.dans-plus { display: none !important; }
+    @media (max-width: 759px) {
+      #onglets { position: fixed; left: 0; right: 0; bottom: 0; z-index: 15; margin: 0; border-radius: 20px 20px 0 0; overflow: visible;
+        padding: 6px 6px calc(6px + env(safe-area-inset-bottom)); box-shadow: 0 -6px 24px rgba(16,35,92,.14); display: flex; gap: 2px; }
+      #onglets .onglet { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+        min-height: 56px; padding: 6px 2px; font-size: .7rem; line-height: 1.1; white-space: nowrap; border-radius: 14px; color: var(--gris); background: transparent; box-shadow: none; }
+      #onglets .onglet .ico { display: block; width: 24px; height: 24px; }
+      #onglets .onglet.actif { background: var(--bleu-clair); color: var(--marine); box-shadow: none; }
+      #onglets .onglet .long { overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+      #onglets .onglet.a-court .long { display: none; }
+      #onglets .onglet.a-court .court { display: inline; }
+      body.avec-barre .contenu { padding-bottom: calc(110px + env(safe-area-inset-bottom)); }
+      body.avec-barre .flottant { bottom: calc(86px + env(safe-area-inset-bottom)); }
+      body.avec-barre .toast { bottom: calc(150px + env(safe-area-inset-bottom)); }
+    }
   </style>
 </head>
 <body>
@@ -669,22 +713,22 @@
     <header class="entete">
       <img class="logo-entete" src="../images/logo-fcg.png" alt="">
       <h2>Ici c'est Gouez<small>Espace club FC Gouesnou</small></h2>
-      <button id="btnApercu" title="Voir l'application comme une autre personne" hidden>Voir en tant que</button>
       <button id="btnAide" title="Aide" aria-label="Aide">?</button>
-      <button id="btnActualiser" title="Actualiser">Actualiser</button>
-      <button id="btnSortir">Sortir</button>
+      <button id="btnCompte" class="btn-compte" title="Mon compte" aria-label="Mon compte">?</button>
     </header>
     <div class="contenu">
       <div id="bandeauApercu" class="bandeau-apercu" hidden></div>
       <p class="bonjour" id="bonjour"></p>
+      <div id="carteVersion" class="carte-notif version" hidden></div>
       <div id="carteSportEasy" class="carte-notif se" hidden></div>
       <div id="carteNotif" class="carte-notif" hidden></div>
       <div class="onglets" id="onglets" hidden>
-        <button class="onglet actif" data-vue="avenir">À venir</button>
-        <button class="onglet" data-vue="coach" hidden>Mes équipes</button>
-        <button class="onglet" data-vue="partenaires" hidden>Partenaires</button>
-        <button class="onglet" data-vue="frais" hidden>Frais des coachs</button>
-        <button class="onglet" data-vue="admin" hidden>Administration</button>
+        <button class="onglet actif" data-vue="avenir"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span class="long">À venir</span></button>
+        <button class="onglet" data-vue="coach" hidden><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5"/><circle cx="17" cy="9" r="2.5"/><path d="M16.5 14.2c2.6.2 4.4 1.9 5 4.8"/></svg><span class="long">Mes équipes</span></button>
+        <button class="onglet a-court" data-vue="admin" hidden><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg><span class="long">Administration</span><span class="court">Admin.</span></button>
+        <button class="onglet" data-vue="partenaires" hidden><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2.5"/><path d="M9 7V5.5A1.5 1.5 0 0 1 10.5 4h3A1.5 1.5 0 0 1 15 5.5V7M3 13h18"/></svg><span class="long">Partenaires</span></button>
+        <button class="onglet a-court" data-vue="frais" hidden><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 16l1.5-5A2 2 0 0 1 8.4 9.5h7.2a2 2 0 0 1 1.9 1.5L19 16"/><rect x="3" y="16" width="18" height="4" rx="1.5"/><circle cx="7.5" cy="18" r=".5"/><circle cx="16.5" cy="18" r=".5"/></svg><span class="long">Frais des coachs</span><span class="court">Frais</span></button>
+        <button class="onglet" id="ongletPlus" hidden><svg class="ico" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg><span class="long">Plus</span></button>
       </div>
       <div id="vueAvenir"></div>
       <div id="vueCoach" hidden></div>
@@ -703,7 +747,7 @@
     import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
     // Modules chargés à la demande (seulement pour les rôles concernés, ou au premier usage) :
     // un parent ne télécharge jamais les modules Partenaires et Attestations.
-    const MODULES = { partenaires: './partenaires.js?v=2.3', attestations: './attestations.js?v=1.1', aide: './aide.js?v=1.11', match: './match.js?v=1.6' };
+    const MODULES = { partenaires: './partenaires.js?v=2.3', attestations: './attestations.js?v=1.1', aide: './aide.js?v=1.12', match: './match.js?v=1.6' };
     const ROLES_PARTENAIRES = ['admin', 'codir', 'partenaires', 'secretariat', 'finances'];
     const ROLES_ATTESTATIONS = ['admin', 'finances', 'secretariat'];
 
@@ -714,7 +758,7 @@
     const PAGE_CONTACT = 'https://fcgouesnou.github.io/#contact';
     const FUSEAU = 'Europe/Paris';
     // Version de l'application : à changer ici ET dans espace/version.json à chaque publication
-    const VERSION_APPLI = '0.40';
+    const VERSION_APPLI = '0.41';
 
     const sbReel = createClient(SUPABASE_URL, SUPABASE_CLE, {
       auth: { flowType: 'pkce', detectSessionInUrl: true, persistSession: true }
@@ -840,10 +884,12 @@
       if (error) erreurConnexion(messageErreur(error)); else emailEnCours = '';
     });
     $('btnRetour').addEventListener('click', () => { emailEnCours = ''; erreurConnexion(''); $('saisieCode').hidden = true; $('choixConnexion').hidden = false; });
-    $('btnSortir').addEventListener('click', async () => {
+    async function sortir() {
+      if (!confirm('Se déconnecter de cet appareil ? Les notifications n\'y arriveront plus.')) return;
+      fermerFenetre();
       try { const sub = await abonnementActuel(); if (sub) await sbReel.from('appareils').delete().eq('endpoint', sub.endpoint); } catch (e) {}
       await sb.auth.signOut();
-    });
+    }
     // ---------- Actualiser et nouvelles versions ----------
     // « Actualiser » : si une version plus récente est publiée (version.json), la charge (adresse avec ?v=
     // pour ne pas reprendre la page gardée en cache) ; sinon recharge les données et l'onglet affiché.
@@ -855,10 +901,10 @@
     async function verifierVersion() {
       const v = await versionPubliee();
       const nouvelle = v && v !== VERSION_APPLI ? v : null;
-      const b = $('btnActualiser');
-      b.classList.toggle('nouvelle-version', !!nouvelle);
-      b.textContent = nouvelle ? 'Mettre à jour' : 'Actualiser';
-      b.title = nouvelle ? 'Nouvelle version ' + nouvelle + ' disponible : toucher pour l\'installer' : 'Recharger les données';
+      const c = $('carteVersion'); c.replaceChildren();
+      if (nouvelle) c.append(el('div', { class: 'texte' }, 'Nouvelle version ' + nouvelle + ' disponible', el('small', {}, 'Quelques secondes suffisent.')),
+        el('button', { class: 'mini principal', onclick: actualiser }, 'Mettre à jour'));
+      c.hidden = !nouvelle; marquerCarte('carteVersion');
       return nouvelle;
     }
     function actualiserVue() {
@@ -869,15 +915,14 @@
     let actualisationEnCours = false;
     async function actualiser() {
       if (actualisationEnCours || !session) return;
-      actualisationEnCours = true; $('btnActualiser').disabled = true;
+      actualisationEnCours = true;
       try {
         const v = await verifierVersion();
         if (v) { toast('Installation de la version ' + v + '...'); location.replace(ADRESSE_APPLI + '?v=' + encodeURIComponent(v)); return; }
         await charger(); majCarteSportEasy(); actualiserVue();
         toast('Données à jour - version ' + VERSION_APPLI + ', la plus récente.');
-      } finally { actualisationEnCours = false; $('btnActualiser').disabled = false; }
+      } finally { actualisationEnCours = false; }
     }
-    $('btnActualiser').addEventListener('click', actualiser);
 
     // Glisser l'écran vers le bas depuis le haut de la page : même effet que « Actualiser »
     const TIRER_SEUIL = 80;
@@ -906,7 +951,17 @@
       if (go) actualiser();
     });
     // Retour sur l'application (téléphone sorti de veille, onglet repris) : signale une nouvelle version
-    document.addEventListener('visibilitychange', () => { if (!document.hidden && session) verifierVersion(); });
+    // et recharge les données si l'application est restée en arrière-plan plus de 10 minutes
+    let cacheLe = 0;
+    document.addEventListener('visibilitychange', async () => {
+      if (document.hidden) { cacheLe = Date.now(); return; }
+      if (!session) return;
+      const v = await verifierVersion();
+      if (!v && cacheLe && Date.now() - cacheLe > 10 * 60000 && $('fenetre').hidden && !actualisationEnCours) {
+        actualisationEnCours = true;
+        try { await charger(); majCarteSportEasy(); actualiserVue(); } catch (e) {} finally { actualisationEnCours = false; }
+      }
+    });
 
     // Motifs d'absence (fonction convocation_motifs) : texte pour le joueur, sa famille et les coachs ;
     // pour les autres (présidents en aperçu), seulement l'indication qu'un motif existe
@@ -994,6 +1049,20 @@
       afficher();
     }
 
+    // ---------- Cartes de l'accueil : une seule à la fois, la plus importante ----------
+    // Chaque carte note si elle a quelque chose à dire (data-veut) ; seule la première de la liste s'affiche.
+    const CARTES = ['carteVersion', 'carteSportEasy', 'carteNotif', 'carteEnfant'];
+    function marquerCarte(id) { const c = $(id); if (c) c.dataset.veut = String(!c.hidden); regleCartes(); }
+    function regleCartes() {
+      let prise = false;
+      for (const id of CARTES) {
+        const c = document.getElementById(id); if (!c) continue;
+        const veut = c.dataset.veut === 'true';
+        c.hidden = !veut || prise;
+        if (veut) prise = true;
+      }
+    }
+
     // ---------- Affichage ----------
     let vue = 'avenir';
     let P = null, partenairesOk = false, A = null, attestationsOk = false;
@@ -1018,6 +1087,7 @@
     function afficher() {
       const moi = E.fiches[0];
       $('bonjour').textContent = moi ? 'Bonjour ' + moi.prenom + '.' : 'Bonjour.';
+      $('btnCompte').textContent = moi ? ((moi.prenom || ' ')[0] + (moi.nom || ' ')[0]).trim().toUpperCase() || '?' : '?';
       const coach = E.coachees.size > 0;
       document.querySelector('.onglet[data-vue="coach"]').hidden = !coach;
       const fraisOk = AP.suisAdmin && !AP.actif;
@@ -1035,11 +1105,34 @@
       $('vueAdmin').hidden = vue !== 'admin';
       afficherAvenir();
       if (coach) afficherCoach();
+      majBarre(); regleCartes();
     }
-    for (const b of document.querySelectorAll('#onglets .onglet')) b.addEventListener('click', () => {
+    // Barre d'onglets : en bas sur téléphone ; au-delà de quatre onglets, les derniers passent dans « Plus »
+    const ORDRE_BARRE = ['avenir', 'coach', 'admin', 'partenaires', 'frais'];
+    const petitEcran = matchMedia('(max-width: 759px)');
+    let ongletsPlus = [];
+    function majBarre() {
+      const barre = $('onglets'), plus = $('ongletPlus');
+      const visibles = ORDRE_BARRE.map(v => barre.querySelector('.onglet[data-vue="' + v + '"]')).filter(b => b && !b.hidden);
+      visibles.forEach(b => b.classList.remove('dans-plus'));
+      ongletsPlus = petitEcran.matches && visibles.length > 4 ? visibles.slice(3) : [];
+      ongletsPlus.forEach(b => b.classList.add('dans-plus'));
+      plus.hidden = !ongletsPlus.length;
+      plus.classList.toggle('actif', ongletsPlus.some(b => b.dataset.vue === vue));
+      document.body.classList.toggle('avec-barre', !barre.hidden && petitEcran.matches);
+    }
+    petitEcran.addEventListener('change', majBarre);
+    $('ongletPlus').addEventListener('click', () => ouvrirFenetre('Plus', (f) => {
+      for (const b of ongletsPlus) f.append(el('button', { class: 'compte-ligne', onclick: () => { fermerFenetre(); b.click(); } },
+        el('span', {}, b.dataset.vue === 'partenaires' ? '💼' : b.dataset.vue === 'frais' ? '🚗' : b.dataset.vue === 'admin' ? '⚙️' : '👥'),
+        el('div', { class: 'texte' }, b.querySelector('.long').textContent)));
+    }));
+    for (const b of document.querySelectorAll('#onglets .onglet[data-vue]')) b.addEventListener('click', () => {
+      const change = vue !== b.dataset.vue;
       vue = b.dataset.vue;
       document.querySelectorAll('#onglets .onglet').forEach(x => x.classList.toggle('actif', x === b));
       afficher();
+      if (change && petitEcran.matches) window.scrollTo(0, 0);
       if (vue === 'partenaires' && P) P.afficher($('vuePartenaires'));
       if (vue === 'frais') afficherFrais();
       if (vue === 'admin') afficherAdmin();
@@ -1622,11 +1715,10 @@
       const liste = E.evenements.filter(aVenir).filter(e => mesEvt.has(e.id) || (E.coachees.has(e.equipe_id) && E.miennes.has(e.equipe_id)));
       if (!E.fiches.length) { zone.append(el('p', { class: 'vide' }, "Votre compte n'est relié à aucune fiche du club. Contactez-nous par la rubrique « Nous contacter » du site.")); return; }
       const eligibles = (E.accesEnfants || []).filter(x => x.eligible);
-      if (E.miennes.size || E.coachees.size) zone.append(el('div', { class: 'taches-equipes' }, boutonMatchsPasses(),
-        eligibles.length ? el('button', { class: 'mini', onclick: ouvrirAccesEnfants }, '🧒 Accès de mes enfants') : null));
+      if (E.miennes.size || E.coachees.size) zone.append(el('div', { class: 'taches-equipes' }, boutonMatchsPasses()));
       const aProposer = eligibles.filter(x => !x.autorise_le);
       let masque = false; try { masque = localStorage.getItem('fcg-acces-enfant-plus-tard') === '1'; } catch (e) {}
-      if (aProposer.length && !masque && !AP.actif) zone.append(el('div', { class: 'carte-notif carte-enfant' },
+      if (aProposer.length && !masque && !AP.actif) zone.append(el('div', { class: 'carte-notif carte-enfant', id: 'carteEnfant', 'data-veut': 'true' },
         el('div', {}, el('strong', {}, aProposer.map(x => x.prenom).join(' et ') + (aProposer.length > 1 ? ' peuvent' : ' peut') + ' répondre ' + (aProposer.length > 1 ? 'eux-mêmes' : 'lui-même') + ' à ses convocations'),
           el('div', { class: 'petit' }, 'Avec votre accord, depuis son téléphone. Vous êtes prévenu à chacune de ses réponses et gardez la main.')),
         el('div', { class: 'boutons-carte' },
@@ -1680,6 +1772,36 @@
         f.append(el('div', { class: 'boutons' }, el('button', { class: 'btn secondaire', onclick: fermerFenetre }, 'Fermer')));
       });
     }
+
+    // ---------- Mon compte : famille, appareil, outils, déconnexion ----------
+    function ouvrirCompte() {
+      const moi = E.fiches[0];
+      const eligibles = (E.accesEnfants || []).filter(x => x.eligible);
+      const ligne = (icone, titre, detail, action, classe) => el('button', { class: 'compte-ligne' + (classe ? ' ' + classe : ''), onclick: action },
+        el('span', {}, icone), el('div', { class: 'texte' }, titre, detail ? el('small', {}, detail) : null));
+      ouvrirFenetre('Mon compte', (f) => {
+        f.append(el('div', { class: 'compte-id' }, el('span', { class: 'btn-compte' }, $('btnCompte').textContent),
+          el('div', {}, el('strong', {}, moi ? moi.prenom + ' ' + moi.nom : 'Mon compte'), el('small', {}, (session && session.user && session.user.email) || ''))));
+        if (eligibles.length && !AP.actif) {
+          const ok = eligibles.filter(x => x.autorise_le).length;
+          f.append(el('div', { class: 'compte-section' }, 'Ma famille'),
+            ligne('🧒', 'Accès de mes enfants', ok ? ok + ' sur ' + eligibles.length + ' autorisé' + (ok > 1 ? 's' : '') : 'Votre enfant répond lui-même à ses convocations', () => { fermerFenetre(); ouvrirAccesEnfants(); }));
+        }
+        if (!AP.actif) {
+          const notif = el('div', { id: 'compteNotif', class: 'carte-notif dans-compte' }, el('div', { class: 'texte' }, 'Notifications…'));
+          f.append(el('div', { class: 'compte-section' }, 'Cet appareil'), notif);
+          remplirNotif(notif, true);
+        }
+        if (AP.peutApercu && !AP.actif) f.append(el('div', { class: 'compte-section' }, 'Administration'),
+          ligne('👁', 'Voir en tant que', 'L\'application telle qu\'une autre personne la voit', () => { fermerFenetre(); choisirApercu(); }));
+        f.append(el('div', { class: 'compte-section' }, 'Informations'),
+          el('a', { class: 'compte-ligne', href: '../donnees-personnelles.html', target: '_blank', rel: 'noopener' }, el('span', {}, '🔒'), el('div', { class: 'texte' }, 'Données personnelles', el('small', {}, 'Ce que le club garde, combien de temps, vos droits'))),
+          ligne('?', 'Aide', 'Mode d\'emploi et signalement d\'un problème', () => { fermerFenetre(); $('btnAide').click(); }),
+          AP.actif ? null : ligne('↪', 'Se déconnecter', null, sortir, 'sortir'),
+          el('p', { class: 'petit', style: 'text-align:center; margin-top:14px;' }, 'Espace club FC Gouesnou - version ' + VERSION_APPLI + ' - pilote'));
+      });
+    }
+    $('btnCompte').addEventListener('click', ouvrirCompte);
 
     // ---------- Matchs passés : direct, photos et score des matchs déjà joués (120 derniers jours) ----------
     function boutonMatchsPasses() {
@@ -2070,10 +2192,14 @@
     }
     let majNotifN = 0;
     async function majCarteNotif() {
-      // Plusieurs appels peuvent se croiser (démarrage, connexion) : seul le dernier remplit la carte
-      const n = ++majNotifN;
-      const c = $('carteNotif');
-      const pret = () => { if (n !== majNotifN) return false; c.replaceChildren(); c.className = 'carte-notif'; c.hidden = false; return true; };
+      await remplirNotif($('carteNotif'), false); marquerCarte('carteNotif');
+      const d = document.getElementById('compteNotif'); if (d) remplirNotif(d, true);
+    }
+    // dansCompte : rubrique « Mon compte » (tous les états) ; sinon carte de l'accueil (seulement si une action est utile)
+    async function remplirNotif(c, dansCompte) {
+      // Plusieurs appels peuvent se croiser (démarrage, connexion) : seul le dernier remplit la carte de l'accueil
+      const n = dansCompte ? 0 : ++majNotifN;
+      const pret = () => { if (!dansCompte && n !== majNotifN) return false; c.replaceChildren(); c.className = 'carte-notif' + (dansCompte ? ' dans-compte' : ''); c.hidden = false; return true; };
       if (!pret()) return;
       if (AP.actif) { c.hidden = true; return; }
       const texte = (t, petit) => el('div', { class: 'texte' }, t, petit ? el('small', {}, petit) : null);
@@ -2084,18 +2210,22 @@
       }
       if (!pushPossible) {
         if (invitationInstall) c.append(texte('Installez l\'application sur cet appareil.'), installer());
+        else if (dansCompte) c.append(texte('Notifications indisponibles sur ce navigateur.', 'Un e-mail vous prévient à la place.'));
         else c.hidden = true;
         return;
       }
       if (Notification.permission === 'denied') {
+        if (!dansCompte) { c.hidden = true; return; }
         c.append(texte('Les notifications sont bloquées sur cet appareil.', 'Autorisez-les dans les réglages du navigateur pour le site fcgouesnou.github.io.'));
         return;
       }
-      let sub = null; try { sub = await abonnementActuel(); } catch (e) {}
+      // Le service de notifications peut tarder à répondre : au-delà de 4 secondes, on considère l'appareil non abonné
+      let sub = null; try { sub = await Promise.race([abonnementActuel(), new Promise(r => setTimeout(() => r(null), 4000))]); } catch (e) {}
       if (!pret()) return;
       if (sub && Notification.permission === 'granted') {
         try { await enregistrer(sub); } catch (e) {}
         if (!pret()) return;
+        if (!dansCompte) { c.hidden = true; return; }
         c.classList.add('ok');
         c.append(texte('Notifications activées sur cet appareil.', 'Convocations, changements, relances et désistements. Rien entre 21 h et 8 h, sauf une annulation du jour.'),
           el('button', { class: 'mini', onclick: async () => {
@@ -2189,7 +2319,7 @@
         setTimeout(() => q.focus(), 50);
       });
     }
-    $('btnApercu').addEventListener('click', choisirApercu);
+
 
     // ---------- Aide (bouton « ? ») : rubriques selon le profil, onglet affiché ouvert d'office ----------
     let aideModule = null;
@@ -2217,7 +2347,7 @@
       AP.suisAdmin = (data || []).some(r => r.role === 'admin');
       // « Voir en tant que » : administrateurs et présidents (contrôle aussi fait par la base)
       AP.peutApercu = AP.suisAdmin || (data || []).some(r => r.role === 'presidence');
-      $('btnApercu').hidden = !AP.peutApercu;
+
       majCarteSportEasy();
       afficher();
     }
@@ -2494,7 +2624,8 @@
       if (error) throw error;
       return data || [];
     }
-    async function majCarteSportEasy() {
+    async function majCarteSportEasy() { await remplirSportEasy(); marquerCarte('carteSportEasy'); }
+    async function remplirSportEasy() {
       const c = $('carteSportEasy');
       if (!AP.suisAdmin || AP.actif) { c.hidden = true; return; }
       let props = [];
@@ -2550,7 +2681,7 @@
       session = s;
       $('ecranConnexion').hidden = !!s;
       $('ecranAppli').hidden = !s;
-      if (!s) { AP.actif = null; AP.suisAdmin = false; AP.peutApercu = false; dessinerBandeau(); $('btnApercu').hidden = true; $('carteSportEasy').hidden = true; }
+      if (!s) { AP.actif = null; AP.suisAdmin = false; AP.peutApercu = false; dessinerBandeau(); $('carteSportEasy').hidden = true; $('carteSportEasy').dataset.veut = 'false'; }
       if (s) setTimeout(async () => {
         majCarteNotif(); preparerPartenaires(); verifierAdmin(); verifierVersion();
         await charger();

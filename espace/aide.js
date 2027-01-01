@@ -9,7 +9,8 @@
          Pendant un « Voir en tant que », l'aide suit le profil de la personne observée.
          Captures d'écran (dossier espace/aide, images WebP) : produites à partir de la vraie application
          avec des données fictives, régénérées à chaque version qui change l'apparence (IMAGES_VERSION).
-  Version : 1.11 - 08/12/2026 - Attestations dans Administration
+  Version : 1.12 - 01/01/2027 - ergonomie 0.41 : rubrique « Mon compte », barre d'onglets en bas, actualisation sans bouton
+            1.11 - 08/12/2026 - Attestations dans Administration
             1.10 - 21/11/2026 - « Responsable du direct » ; accès ouvert par les parents jusqu'à 15 ans
             1.9 - 21/11/2026 - accès des enfants dès U12, ouvert par les parents
             1.8 - 21/11/2026 - bouton « Matchs passés »
@@ -49,9 +50,11 @@ export function initAide({ sb, el, ouvrirFenetre, fermerFenetre, toast, contexte
     { id: 'debut', titre: 'Prise en main', pour: () => true, captures: () => [['accueil', 'La carte du prochain match, en haut de l\'onglet À venir']], contenu: () => [
       P('L\'Espace club est l\'application du FC Gouesnou. Elle s\'ouvre à l\'adresse fcgouesnou.github.io/espace, avec votre compte Google du club ou un code reçu par e-mail.'),
       L([B('Installer'), ' : sur iPhone, Safari > Partager > « Sur l\'écran d\'accueil » ; sur Android, bouton « Installer l\'application ».'],
-        [B('Notifications'), ' : bouton « Activer » du bandeau. Sur iPhone, l\'application doit être installée. Sans notification, un e-mail vous prévient.'],
-        [B('Actualiser'), ' (ou glisser l\'écran vers le bas depuis le haut de la page) recharge les données et l\'onglet affiché. Quand une nouvelle version est publiée, le bouton devient « Mettre à jour », en jaune : touchez-le pour l\'installer.'],
-        [B('Sortir'), ' vous déconnecte de cet appareil.'],
+        [B('Mon compte'), ' : le rond à vos initiales, en haut à droite. Notifications de cet appareil, accès de vos enfants, données personnelles et déconnexion.'],
+        [B('Notifications'), ' : bouton « Activer » de la carte d\'accueil ou de « Mon compte ». Sur iPhone, l\'application doit être installée. Sans notification, un e-mail vous prévient.'],
+        [B('Onglets'), ' : sur téléphone, en bas de l\'écran. Au-delà de quatre, les derniers sont rangés sous « Plus ».'],
+        [B('Actualiser'), ' : glissez l\'écran vers le bas depuis le haut de la page. Les données se rechargent aussi d\'elles-mêmes quand vous revenez dans l\'application. Quand une nouvelle version est publiée, une carte « Mettre à jour » apparaît en haut de l\'accueil.'],
+        'En haut de l\'accueil, une seule carte à la fois : la plus importante.',
         'Aucune notification entre 21 h et 8 h, sauf une annulation du jour même.'),
     ] },
     { id: 'convocations', titre: 'Répondre aux convocations', vues: ['avenir'], pour: (p) => p.famille || p.joueur || p.coach, captures: () => [['reponse', 'Un geste pour répondre ; l\'heure de rendez-vous est encadrée']], contenu: (p) => [
@@ -61,7 +64,7 @@ export function initAide({ sb, el, ouvrirFenetre, fermerFenetre, toast, contexte
         'Les prénoms et réponses des autres convoqués sont visibles, jamais leurs motifs.',
         'Un désistement après « Présent » prévient le coach : changez votre réponse dès que possible.',
         'Un joueur répond lui-même à partir de 16 ans ; ses parents gardent la main.'),
-      p.famille ? P(B('Dès U12'), ' et jusqu\'à 15 ans, vous pouvez autoriser votre enfant à répondre lui-même depuis son téléphone : bouton « 🧒 Accès de mes enfants » en haut de « À venir », avec sa propre adresse e-mail. Vous êtes prévenu de chacune de ses réponses et pouvez la modifier ; il ne voit ni le covoiturage, ni les tâches, ni les téléphones. Vous pouvez retirer cet accès à tout moment.') : null,
+      p.famille ? P(B('Dès U12'), ' et jusqu\'à 15 ans, vous pouvez autoriser votre enfant à répondre lui-même depuis son téléphone : « Mon compte » > « Accès de mes enfants », avec sa propre adresse e-mail. Vous êtes prévenu de chacune de ses réponses et pouvez la modifier ; il ne voit ni le covoiturage, ni les tâches, ni les téléphones. Vous pouvez retirer cet accès à tout moment.') : null,
       p.famille ? P('Pendant le pilote, les réponses aux convocations se font uniquement ici, plus dans SportEasy.') : null,
     ] },
     { id: 'covoiturage', titre: 'Covoiturage', vues: ['avenir'], pour: (p) => p.famille || p.coach, captures: () => [['covoiturage', 'Voitures proposées et places recherchées']], contenu: () => [
@@ -141,14 +144,14 @@ export function initAide({ sb, el, ouvrirFenetre, fermerFenetre, toast, contexte
         'Aucun reçu avant la délibération du CODIR autorisant le remboursement.'),
     ] },
     { id: 'apercu', titre: 'Voir en tant que', pour: (p) => p.roles.has('presidence') && !p.admin, contenu: () => [
-      P('Le bouton « Voir en tant que », en haut de l\'écran, affiche l\'application telle qu\'un coach, un parent ou un joueur la voit : choisissez la personne, puis « Revenir à moi ».'),
+      P('« Voir en tant que », dans « Mon compte » (le rond à vos initiales, en haut à droite), affiche l\'application telle qu\'un coach, un parent ou un joueur la voit : choisissez la personne, puis « Revenir à moi ».'),
       L('C\'est une lecture seule : aucun bouton n\'enregistre rien et personne n\'est prévenu.',
         'Chaque aperçu est noté dans le journal du club.',
         'Utile pour vérifier ce que voient les familles et les coachs avant de leur répondre.'),
     ] },
     { id: 'admin', titre: 'Administration', vues: ['admin'], pour: (p) => p.admin, contenu: () => [
       L([B('Onglet Administration'), ' : comptes ouverts et dernières connexions, personnes clés jamais connectées, adoption par équipe, activité des 7 derniers jours, points à traiter et derniers aperçus.'],
-        [B('Voir en tant que'), ' : l\'application telle qu\'une personne la voit, en lecture seule, notée au journal.'],
+        [B('Voir en tant que'), ' (dans « Mon compte ») : l\'application telle qu\'une personne la voit, en lecture seule, notée au journal.'],
         [B('Mises à jour SportEasy'), ' : chaque nuit, les écarts avec SportEasy deviennent des propositions à appliquer ou ignorer ; rien n\'est appliqué seul.'],
         'Sauvegarde nocturne de toute la base dans le Drive (Commission IT), avec les reçus et les attestations en PDF.',
         'Toute suppression de données se décide avec le responsable informatique.'),
@@ -163,7 +166,7 @@ export function initAide({ sb, el, ouvrirFenetre, fermerFenetre, toast, contexte
     ] },
   ];
   // Version des captures : à changer à chaque régénération, pour contourner le cache des téléphones
-  const IMAGES_VERSION = '0.39.1';
+  const IMAGES_VERSION = '0.41';
   function galerie(liste) {
     if (!liste || !liste.length) return null;
     return el('div', { class: 'aide-captures' }, liste.map(([nom, legende]) => {
