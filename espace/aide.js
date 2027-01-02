@@ -9,7 +9,8 @@
          Pendant un « Voir en tant que », l'aide suit le profil de la personne observée.
          Captures d'écran (dossier espace/aide, images WebP) : produites à partir de la vraie application
          avec des données fictives, régénérées à chaque version qui change l'apparence (IMAGES_VERSION).
-  Version : 1.15 - 02/01/2027 - « Mes équipes » : une équipe à la fois
+  Version : 1.16 - 02/01/2027 - libellé du bouton « 📷 Autorisations »
+            1.15 - 02/01/2027 - « Mes équipes » : une équipe à la fois
             1.14 - 01/01/2027 - Partenaires, Dons et Frais des coachs dans Administration ; fin de la consultation par le CODIR
             1.13 - 01/01/2027 - rubrique « Autorisations photos »
             1.12 - 01/01/2027 - ergonomie 0.41 : rubrique « Mon compte », barre d'onglets en bas, actualisation sans bouton
@@ -77,7 +78,7 @@ export function initAide({ sb, el, ouvrirFenetre, fermerFenetre, toast, contexte
         [B('Enfant mineur'), ' : un parent répond, avec l\'avis de l\'enfant s\'il est en âge de comprendre, et coche la case de l\'accord de l\'autre parent (ou « personne d\'autre n\'exerce l\'autorité parentale ») ; sans cette case, aucun « Oui » n\'est enregistré. Un joueur majeur répond lui-même.'],
         [B('Après'), ' : un récapitulatif part par e-mail. Vous pouvez changer d\'avis à tout moment (« Modifier ») ; un « Non » donné plus tard masque aussitôt les photos dans l\'Espace club.'],
         'Sans réponse, la réponse vaut refus.') : null,
-      p.coach ? P(B('Coachs et dirigeants'), ' : bouton « 📷 Autorisations - équipe » de l\'onglet Mes équipes : qui ne doit pas être photographié ou publié (une réponse manquante vaut refus). Le dépôt de photos des matchs peut être suspendu pour l\'équipe le temps du recueil. En cas de retrait d\'un accord, les photos des matchs du joueur reviennent « à valider » : supprimez celles où il apparaît.') : null,
+      p.coach ? P(B('Coachs et dirigeants'), ' : bouton « 📷 Autorisations » de l\'onglet Mes équipes : qui ne doit pas être photographié ou publié (une réponse manquante vaut refus). Le dépôt de photos des matchs peut être suspendu pour l\'équipe le temps du recueil. En cas de retrait d\'un accord, les photos des matchs du joueur reviennent « à valider » : supprimez celles où il apparaît.') : null,
       (p.admin || p.roles.has('secretariat')) ? P(B('Suivi'), ' : Administration > Autorisations : réponses par équipe, liste des familles sans réponse, « Relancer » (au plus une fois par semaine pour chacune)', p.admin ? ', suspension ou reprise du dépôt de photos par équipe.' : '.') : null,
     ] },
     { id: 'covoiturage', titre: 'Covoiturage', vues: ['avenir'], pour: (p) => p.famille || p.coach, captures: () => [['covoiturage', 'Voitures proposées et places recherchées']], contenu: () => [
@@ -180,7 +181,7 @@ export function initAide({ sb, el, ouvrirFenetre, fermerFenetre, toast, contexte
     ] },
   ];
   // Version des captures : à changer à chaque régénération, pour contourner le cache des téléphones
-  const IMAGES_VERSION = '0.41';
+  const IMAGES_VERSION = '0.44.1';
   function galerie(liste) {
     if (!liste || !liste.length) return null;
     return el('div', { class: 'aide-captures' }, liste.map(([nom, legende]) => {

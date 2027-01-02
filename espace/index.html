@@ -6,7 +6,8 @@
          réponses aux convocations, vue coach (création d'événements, suivi des réponses,
          composition des équipes A, B, C d'une journée), application installable et notifications
   Fichiers liés : espace/partenaires.js, espace/attestations.js, espace/manifest.webmanifest, espace/sw.js, espace/icone-*.png
-  Version : 0.44 - 02/01/2027 - « Mes équipes » : une équipe à la fois (pastilles par équipe et « Toutes », choix retenu sur l'appareil),
+  Version : 0.44.1 - 02/01/2027 - « Mes équipes » : boutons sans le nom de l'équipe quand une seule est affichée
+            0.44 - 02/01/2027 - « Mes équipes » : une équipe à la fois (pastilles par équipe et « Toutes », choix retenu sur l'appareil),
             matchs passés et « + Nouvel événement » sur l'équipe affichée
             0.43.1 - 01/01/2027 - aperçu (« Voir en tant que ») : « Bonjour » lisible sous le cadre orange
             0.43 - 01/01/2027 - Administration réservée aux présidents, au trésorier et au secrétaire (rôle « bureau ») :
@@ -790,7 +791,7 @@
     import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
     // Modules chargés à la demande (seulement pour les rôles concernés, ou au premier usage) :
     // un parent ne télécharge jamais les modules Partenaires et Attestations.
-    const MODULES = { partenaires: './partenaires.js?v=2.4', attestations: './attestations.js?v=1.1', aide: './aide.js?v=1.15', match: './match.js?v=1.7', autorisations: './autorisations.js?v=1.0' };
+    const MODULES = { partenaires: './partenaires.js?v=2.4', attestations: './attestations.js?v=1.1', aide: './aide.js?v=1.16', match: './match.js?v=1.7', autorisations: './autorisations.js?v=1.0' };
     const ROLES_PARTENAIRES = ['admin', 'partenaires', 'secretariat', 'finances', 'bureau'];
     const ROLES_ATTESTATIONS = ['admin', 'finances', 'secretariat'];
 
@@ -801,7 +802,7 @@
     const PAGE_CONTACT = 'https://fcgouesnou.github.io/#contact';
     const FUSEAU = 'Europe/Paris';
     // Version de l'application : à changer ici ET dans espace/version.json à chaque publication
-    const VERSION_APPLI = '0.44';
+    const VERSION_APPLI = '0.44.1';
 
     const sbReel = createClient(SUPABASE_URL, SUPABASE_CLE, {
       auth: { flowType: 'pkce', detectSessionInUrl: true, persistSession: true }
@@ -1918,9 +1919,12 @@
       const liste = E.evenements.filter(aVenir).filter(e => vues.has(e.equipe_id));
       // Tâches de match, statistiques et autorisations de chaque équipe affichée
       if (eqs.length) zone.append(el('div', { class: 'taches-equipes' },
-        [boutonMatchsPasses(eqs.length === 1 ? eqs[0].id : null)].concat(eqs.flatMap(q => [el('button', { class: 'mini', onclick: () => gererTaches(q.id) }, 'Tâches de match - ' + q.nom),
-          el('button', { class: 'mini', onclick: () => MT.ouvrirStats(q.id, q.nom) }, 'Statistiques - ' + q.nom),
-          el('button', { class: 'mini', onclick: () => ouvrirAutorisationsEquipe(q.id, q.nom) }, '📷 Autorisations - ' + q.nom)]))));
+        [boutonMatchsPasses(eqs.length === 1 ? eqs[0].id : null)].concat(eqs.flatMap(q => {
+          const suffixe = eqs.length > 1 ? ' - ' + q.nom : '';   // nom de l'équipe seulement si plusieurs sont affichées
+          return [el('button', { class: 'mini', onclick: () => gererTaches(q.id) }, 'Tâches de match' + suffixe),
+            el('button', { class: 'mini', onclick: () => MT.ouvrirStats(q.id, q.nom) }, 'Statistiques' + suffixe),
+            el('button', { class: 'mini', onclick: () => ouvrirAutorisationsEquipe(q.id, q.nom) }, '📷 Autorisations' + suffixe)];
+        }))));
       if (!liste.length) { zone.append(el('p', { class: 'vide' }, 'Aucun événement à venir' + (eqs.length === 1 && toutes.length > 1 ? ' pour ' + eqs[0].nom : '') + '. Créez-en un avec le bouton « + Nouvel événement ».')); return; }
       let jour = '';
       for (const evt of liste) {
