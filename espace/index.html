@@ -6,7 +6,9 @@
          réponses aux convocations, vue coach (création d'événements, suivi des réponses,
          composition des équipes A, B, C d'une journée), application installable et notifications
   Fichiers liés : espace/partenaires.js, espace/attestations.js, espace/manifest.webmanifest, espace/sw.js, espace/icone-*.png
-  Version : 0.43.1 - 01/01/2027 - aperçu (« Voir en tant que ») : « Bonjour » lisible sous le cadre orange
+  Version : 0.44 - 02/01/2027 - « Mes équipes » : une équipe à la fois (pastilles par équipe et « Toutes », choix retenu sur l'appareil),
+            matchs passés et « + Nouvel événement » sur l'équipe affichée
+            0.43.1 - 01/01/2027 - aperçu (« Voir en tant que ») : « Bonjour » lisible sous le cadre orange
             0.43 - 01/01/2027 - Administration réservée aux présidents, au trésorier et au secrétaire (rôle « bureau ») :
             sous-menus Partenaires, Dons et Frais des coachs (plus d'onglets Partenaires ni Frais) ; commission partenaires :
             Partenaires et Dons seulement ; fin de la consultation des partenaires par le Comité directeur (partenaires.js 2.4)
@@ -284,6 +286,7 @@
     .ligne-joueur:last-child { border-bottom: 0; }
     .actions-coach { display: flex; gap: 6px; margin-top: 10px; flex-wrap: wrap; }
     .taches-equipes { display: flex; gap: 6px; flex-wrap: wrap; margin: 0 0 12px; }
+    .choix-equipe { margin: 0 0 12px; justify-self: start; }
     .fm-titre { font-weight: 700; color: var(--bleu); font-size: 1.02rem; margin-bottom: 2px; }
     .fm-section { margin: 14px 0 4px; font-weight: 600; color: var(--bleu); font-size: .9rem; border-top: 1px solid var(--gris-clair); padding-top: 10px; }
     .fm-ligne { font-size: .88rem; margin: 3px 0; }
@@ -540,7 +543,7 @@
     @media (min-width: 1000px) {
       .contenu { max-width: 1180px; padding-left: 20px; padding-right: 20px; }
       #vueAvenir, #vueCoach { display: grid; grid-template-columns: repeat(auto-fill, minmax(440px, 1fr)); gap: 0 16px; align-items: start; }
-      #vueAvenir > .jour, #vueCoach > .jour, #vueAvenir > .vide, #vueCoach > .vide, #vueCoach > .composer, #vueCoach > .taches-equipes, #vueAvenir > .hero { grid-column: 1 / -1; }
+      #vueAvenir > .jour, #vueCoach > .jour, #vueAvenir > .vide, #vueCoach > .vide, #vueCoach > .composer, #vueCoach > .taches-equipes, #vueCoach > .choix-equipe, #vueAvenir > .hero { grid-column: 1 / -1; }
       .carte-notif, .bandeau-apercu { max-width: 100%; }
     }
     @media (min-width: 1000px) {
@@ -787,7 +790,7 @@
     import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
     // Modules chargés à la demande (seulement pour les rôles concernés, ou au premier usage) :
     // un parent ne télécharge jamais les modules Partenaires et Attestations.
-    const MODULES = { partenaires: './partenaires.js?v=2.4', attestations: './attestations.js?v=1.1', aide: './aide.js?v=1.14', match: './match.js?v=1.7', autorisations: './autorisations.js?v=1.0' };
+    const MODULES = { partenaires: './partenaires.js?v=2.4', attestations: './attestations.js?v=1.1', aide: './aide.js?v=1.15', match: './match.js?v=1.7', autorisations: './autorisations.js?v=1.0' };
     const ROLES_PARTENAIRES = ['admin', 'partenaires', 'secretariat', 'finances', 'bureau'];
     const ROLES_ATTESTATIONS = ['admin', 'finances', 'secretariat'];
 
@@ -798,7 +801,7 @@
     const PAGE_CONTACT = 'https://fcgouesnou.github.io/#contact';
     const FUSEAU = 'Europe/Paris';
     // Version de l'application : à changer ici ET dans espace/version.json à chaque publication
-    const VERSION_APPLI = '0.43.1';
+    const VERSION_APPLI = '0.44';
 
     const sbReel = createClient(SUPABASE_URL, SUPABASE_CLE, {
       auth: { flowType: 'pkce', detectSessionInUrl: true, persistSession: true }
@@ -1874,11 +1877,11 @@
     $('btnCompte').addEventListener('click', ouvrirCompte);
 
     // ---------- Matchs passés : direct, photos et score des matchs déjà joués (120 derniers jours) ----------
-    function boutonMatchsPasses() {
-      return el('button', { class: 'mini', onclick: ouvrirMatchsPasses }, '⏮ Matchs passés');
+    function boutonMatchsPasses(equipe) {
+      return el('button', { class: 'mini', onclick: () => ouvrirMatchsPasses(equipe) }, '⏮ Matchs passés');
     }
-    async function ouvrirMatchsPasses() {
-      const ids = [...new Set([...E.miennes, ...E.coachees])];
+    async function ouvrirMatchsPasses(equipe) {
+      const ids = equipe ? [equipe] : [...new Set([...E.miennes, ...E.coachees])];
       const depuis = new Date(Date.now() - 120 * 86400 * 1000).toISOString();
       const { data, error } = await sb.from('evenements').select('id, debut, equipe_id, adversaire, domicile, titre, type, etat')
         .in('equipe_id', ids).in('type', ['match', 'tournoi']).neq('etat', 'annule')
@@ -1904,14 +1907,21 @@
     // ---------- Vue coach ----------
     async function afficherCoach() {
       const zone = $('vueCoach'); zone.replaceChildren();
-      const liste = E.evenements.filter(aVenir).filter(e => E.coachees.has(e.equipe_id));
-      // Tâches de match de chaque équipe coachée (lavage, matériel, vestiaire...)
-      const eqs = [...E.coachees].map(id => E.equipes.get(id)).filter(Boolean);
+      // Une équipe à la fois quand la personne en suit plusieurs (choix retenu sur l'appareil)
+      const toutes = [...E.coachees].map(id => E.equipes.get(id)).filter(Boolean).sort((a, b) => a.nom.localeCompare(b.nom, 'fr'));
+      const choix = equipeCoachChoisie(toutes);
+      if (toutes.length > 1) zone.append(el('div', { class: 'p-onglets choix-equipe' },
+        toutes.map(q => el('button', { class: 'onglet' + (choix === q.id ? ' actif' : ''), onclick: () => choisirEquipeCoach(q.id) }, q.nom))
+          .concat(el('button', { class: 'onglet' + (choix === 'toutes' ? ' actif' : ''), onclick: () => choisirEquipeCoach('toutes') }, 'Toutes'))));
+      const eqs = choix === 'toutes' ? toutes : toutes.filter(q => q.id === choix);
+      const vues = new Set(eqs.map(q => q.id));
+      const liste = E.evenements.filter(aVenir).filter(e => vues.has(e.equipe_id));
+      // Tâches de match, statistiques et autorisations de chaque équipe affichée
       if (eqs.length) zone.append(el('div', { class: 'taches-equipes' },
-        [boutonMatchsPasses()].concat(eqs.flatMap(q => [el('button', { class: 'mini', onclick: () => gererTaches(q.id) }, 'Tâches de match - ' + q.nom),
+        [boutonMatchsPasses(eqs.length === 1 ? eqs[0].id : null)].concat(eqs.flatMap(q => [el('button', { class: 'mini', onclick: () => gererTaches(q.id) }, 'Tâches de match - ' + q.nom),
           el('button', { class: 'mini', onclick: () => MT.ouvrirStats(q.id, q.nom) }, 'Statistiques - ' + q.nom),
           el('button', { class: 'mini', onclick: () => ouvrirAutorisationsEquipe(q.id, q.nom) }, '📷 Autorisations - ' + q.nom)]))));
-      if (!liste.length) { zone.append(el('p', { class: 'vide' }, 'Aucun événement à venir. Créez-en un avec le bouton « + Nouvel événement ».')); return; }
+      if (!liste.length) { zone.append(el('p', { class: 'vide' }, 'Aucun événement à venir' + (eqs.length === 1 && toutes.length > 1 ? ' pour ' + eqs[0].nom : '') + '. Créez-en un avec le bouton « + Nouvel événement ».')); return; }
       let jour = '';
       for (const evt of liste) {
         const j = jourDe(evt.debut);
@@ -1935,6 +1945,18 @@
           evt.etat !== 'annule' ? el('button', { class: 'mini danger', onclick: () => annuler(evt) }, 'Annuler l\'événement') : null));
         zone.append(c);
       }
+    }
+
+    // Équipe affichée dans « Mes équipes » : dernier choix de l'appareil, sinon la première équipe
+    function equipeCoachChoisie(toutes) {
+      if (toutes.length <= 1) return toutes.length ? toutes[0].id : 'toutes';
+      let c = ''; try { c = localStorage.getItem('fcg-equipe-coach') || ''; } catch (e) {}
+      if (c === 'toutes' || toutes.some(q => q.id === c)) return c;
+      return toutes[0].id;
+    }
+    function choisirEquipeCoach(id) {
+      try { localStorage.setItem('fcg-equipe-coach', id); } catch (e) {}
+      afficherCoach(); window.scrollTo(0, 0);
     }
 
     async function detailCoach(evt) {
@@ -2133,7 +2155,8 @@
     async function formulaireEvenement(evt) {
       const equipes = [...E.equipes.values()].filter(q => E.coachees.has(q.id));
       ouvrirFenetre(evt ? 'Modifier l\'événement' : 'Nouvel événement', async (f) => {
-        const selEq = el('select', { class: 'champ' }, equipes.map(q => el('option', { value: q.id, selected: evt && evt.equipe_id === q.id }, q.nom)));
+        let parDefaut = ''; try { parDefaut = localStorage.getItem('fcg-equipe-coach') || ''; } catch (e) {}
+        const selEq = el('select', { class: 'champ' }, equipes.map(q => el('option', { value: q.id, selected: evt ? evt.equipe_id === q.id : q.id === parDefaut }, q.nom)));
         if (evt) selEq.disabled = true;
         const selType = el('select', { class: 'champ' }, ['entrainement', 'match', 'tournoi', 'reunion', 'autre'].map(t => el('option', { value: t, selected: evt ? evt.type === t : t === 'entrainement' }, LIB_TYPE[t])));
         if (evt) selType.disabled = true;

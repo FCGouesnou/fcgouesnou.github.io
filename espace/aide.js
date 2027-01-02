@@ -9,7 +9,8 @@
          Pendant un « Voir en tant que », l'aide suit le profil de la personne observée.
          Captures d'écran (dossier espace/aide, images WebP) : produites à partir de la vraie application
          avec des données fictives, régénérées à chaque version qui change l'apparence (IMAGES_VERSION).
-  Version : 1.14 - 01/01/2027 - Partenaires, Dons et Frais des coachs dans Administration ; fin de la consultation par le CODIR
+  Version : 1.15 - 02/01/2027 - « Mes équipes » : une équipe à la fois
+            1.14 - 01/01/2027 - Partenaires, Dons et Frais des coachs dans Administration ; fin de la consultation par le CODIR
             1.13 - 01/01/2027 - rubrique « Autorisations photos »
             1.12 - 01/01/2027 - ergonomie 0.41 : rubrique « Mon compte », barre d'onglets en bas, actualisation sans bouton
             1.11 - 08/12/2026 - Attestations dans Administration
@@ -108,6 +109,7 @@ export function initAide({ sb, el, ouvrirFenetre, fermerFenetre, toast, contexte
     ] },
     { id: 'equipes', titre: 'Mes équipes (coachs et dirigeants)', vues: ['coach'], pour: (p) => p.coach, captures: () => [['mes-equipes', 'Réponses détaillées, relance et modification']], contenu: () => [
       P('L\'onglet « Mes équipes » montre quatre semaines d\'événements avec les réponses détaillées, motifs compris.'),
+      P(B('Plusieurs équipes'), ' : choisissez l\'équipe dans la rangée de pastilles en haut de l\'onglet (ou « Toutes »). L\'écran, les matchs passés et « + Nouvel événement » suivent l\'équipe choisie ; le choix est retenu sur l\'appareil.'),
       L([B('+ Nouvel événement'), ' : match, tournoi, entraînement ou réunion ; lieu choisi par commune puis terrain.'],
         [B('Relancer'), ' les sans-réponse (au plus toutes les 6 heures).'],
         [B('Modifier'), ' ou ', B('Annuler'), ' : tous les convoqués sont notifiés. Un simple changement de casse du lieu ne notifie personne.'],
